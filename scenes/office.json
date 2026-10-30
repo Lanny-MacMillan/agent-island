@@ -10,21 +10,39 @@
  ],
  "background": {
   "wall": "rgba(30, 34, 48, 0.55)",
-  "floor": "rgba(48, 53, 74, 0.9)"
+  "floor": "rgba(48, 53, 74, 0.9)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    1,
+    4
+   ],
+   "bottom": [
+    1,
+    5
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    5,
+    13
+   ]
+  }
  },
  "desks": [
-  0.04,
-  0.13,
-  0.22,
-  0.31
+  0.03,
+  0.115,
+  0.2,
+  0.285
  ],
  "stations": {
-  "copier": 0.4,
-  "shelf": 0.49,
-  "rack": 0.58,
-  "board": 0.67,
-  "meeting": 0.77,
-  "rest": 0.89
+  "copier": 0.375,
+  "shelf": 0.45,
+  "rack": 0.525,
+  "board": 0.6,
+  "meeting": 0.69,
+  "rest": 0.84
  },
  "toolStations": {
   "Write": "copier",
@@ -39,13 +57,13 @@
  },
  "rest": {
   "station": "rest",
-  "dx": -26,
+  "dx": -48,
   "seats": [
-   6,
-   22,
-   38
+   13,
+   45,
+   77
   ],
-  "sitDrop": 3
+  "sitDrop": 8
  },
  "furniture": [
   {
@@ -108,7 +126,14 @@
       1
      ]
     }
-   ]
+   ],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/13_Conference_Hall_Singles_Shadowless/Conference_Hall_Singles_Shadowless_30.png",
+    "at": [
+     17,
+     0
+    ]
+   }
   },
   {
    "id": "copier",
@@ -157,7 +182,14 @@
       "ms": 300
      }
     }
-   ]
+   ],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/13_Conference_Hall_Singles_Shadowless/Conference_Hall_Singles_Shadowless_41.png",
+    "at": [
+     1,
+     0
+    ]
+   }
   },
   {
    "id": "shelf",
@@ -364,7 +396,14 @@
       5
      ]
     }
-   ]
+   ],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/5_Classroom_and_Library_Singles_Shadowless/Classroom_and_Library_Singles_Shadowless_57.png",
+    "at": [
+     -6,
+     0
+    ]
+   }
   },
   {
    "id": "rack",
@@ -522,6 +561,22 @@
       "ms": 470
      }
     }
+   ],
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/23_Television_and_Film_Studio_Singles_Shadowless/Television_and_Film_Studio_Singles_Shadowless_56.png",
+     "at": [
+      -9,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/23_Television_and_Film_Studio_Singles_Shadowless/Television_and_Film_Studio_Singles_Shadowless_57.png",
+     "at": [
+      7,
+      0
+     ]
+    }
    ]
   },
   {
@@ -585,7 +640,14 @@
       9
      ]
     }
-   ]
+   ],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/5_Classroom_and_Library_Singles_Shadowless/Classroom_and_Library_Singles_Shadowless_39.png",
+    "at": [
+     -5,
+     0
+    ]
+   }
   },
   {
    "id": "meeting",
@@ -630,7 +692,14 @@
       2
      ]
     }
-   ]
+   ],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/5_Classroom_and_Library_Singles_Shadowless/Classroom_and_Library_Singles_Shadowless_26.png",
+    "at": [
+     -4,
+     0
+    ]
+   }
   },
   {
    "id": "coffee",
@@ -678,14 +747,21 @@
       "ms": 400
      }
     }
-   ]
+   ],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/13_Conference_Hall_Singles_Shadowless/Conference_Hall_Singles_Shadowless_46.png",
+    "at": [
+     0,
+     0
+    ]
+   }
   },
   {
    "id": "couch-back",
    "layer": "back",
    "at": {
     "station": "rest",
-    "dx": -26
+    "dx": -48
    },
    "shapes": [
     {
@@ -693,8 +769,31 @@
      "r": [
       0,
       -17,
-      52,
+      96,
       11
+     ]
+    }
+   ],
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/23_Television_and_Film_Studio_Singles_Shadowless/Television_and_Film_Studio_Singles_Shadowless_28.png",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/23_Television_and_Film_Studio_Singles_Shadowless/Television_and_Film_Studio_Singles_Shadowless_31.png",
+     "at": [
+      32,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/23_Television_and_Film_Studio_Singles_Shadowless/Television_and_Film_Studio_Singles_Shadowless_30.png",
+     "at": [
+      64,
+      0
      ]
     }
    ]
@@ -704,7 +803,7 @@
    "layer": "front",
    "at": {
     "station": "rest",
-    "dx": -26
+    "dx": -48
    },
    "shapes": [
     {
@@ -712,7 +811,7 @@
      "r": [
       0,
       -6,
-      52,
+      96,
       6
      ]
     },
@@ -728,10 +827,51 @@
     {
      "c": "#8c3f54",
      "r": [
-      51,
+      95,
       -11,
       3,
       11
+     ]
+    }
+   ],
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/23_Television_and_Film_Studio_Singles_Shadowless/Television_and_Film_Studio_Singles_Shadowless_28.png",
+     "at": [
+      0,
+      0
+     ],
+     "clip": [
+      0,
+      18,
+      32,
+      14
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/23_Television_and_Film_Studio_Singles_Shadowless/Television_and_Film_Studio_Singles_Shadowless_31.png",
+     "at": [
+      32,
+      0
+     ],
+     "clip": [
+      0,
+      18,
+      32,
+      14
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/23_Television_and_Film_Studio_Singles_Shadowless/Television_and_Film_Studio_Singles_Shadowless_30.png",
+     "at": [
+      64,
+      0
+     ],
+     "clip": [
+      0,
+      18,
+      32,
+      14
      ]
     }
    ]
@@ -756,15 +896,19 @@
   ],
   "copier": [
    "idle",
-   "up"
+   "right"
   ],
   "rack": [
    "idle",
-   "up"
+   "right"
   ],
   "rest": [
    "phone",
    "down"
   ]
+ },
+ "stand": {
+  "copier": -14,
+  "rack": -14
  }
 }

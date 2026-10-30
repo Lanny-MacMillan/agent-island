@@ -6,5 +6,6 @@ contextBridge.exposeInMainWorld('island', {
   onAgentEvent: (cb) => ipcRenderer.on('agent:event', (_e, evt) => cb(evt)),
   getScene: () => ipcRenderer.invoke('scene:current'),
   getCharacterParts: () => ipcRenderer.invoke('assets:character-parts'),
+  getArtBase: () => ipcRenderer.invoke('assets:art-base'),
   onScene: (cb) => ipcRenderer.on('scene:set', (_e, scene) => cb(scene)),
 });

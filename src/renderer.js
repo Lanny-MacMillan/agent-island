@@ -86,7 +86,8 @@ function placement(n) {
   const rank = mates.indexOf(n);
   if (n.station === 'desk') {
     const lap = Math.floor(rank / scene.desks.length);
-    return { x: scene.desks[rank % scene.desks.length] * W + 6 + lap * 8, seated: false };
+    // Agents beyond the desk count queue in the 16px gap to the left of each desk.
+    return { x: scene.desks[rank % scene.desks.length] * W + 6 - lap * 17, seated: false };
   }
   if (n.station === scene.rest.station) {
     const seats = scene.rest.seats;
@@ -94,7 +95,9 @@ function placement(n) {
     // More agents than seats: the rest stand beside the couch.
     return { x: restX() - 8 - (rank - seats.length) * 8, seated: false };
   }
-  return { x: scene.stations[n.station] * W + (rank - (mates.length - 1) / 2) * 8, seated: false };
+  // `stand` shifts where agents stand relative to a station so they don't hide small furniture.
+  const stand = (scene.stand && scene.stand[n.station]) || 0;
+  return { x: scene.stations[n.station] * W + stand + (rank - (mates.length - 1) / 2) * 8, seated: false };
 }
 
 function targetX(n) {
@@ -124,21 +127,59 @@ function drawShapes(shapes, ox, t) {
   }
 }
 
+// Sprites sit on the floor line (or `top` pixels from the strip's top); `clip` draws only part of
+// the image, which lets one sprite be split into a layer behind agents and one in front. Items
+// fall back to their drawn shapes until every sprite has loaded, or when no art is installed.
+function drawItem(item, ox, t) {
+  const sprites = item.sprite ? [].concat(item.sprite) : [];
+  const images = sprites.map((s) => Artwork.get(s.img));
+  if (!sprites.length || images.some((img) => !img)) return drawShapes(item.shapes, ox, t);
+
+  sprites.forEach((s, k) => {
+    const img = images[k];
+    const [dx, dy] = s.at || [0, 0];
+    const [sx, sy, sw, sh] = s.clip || [0, 0, img.width, img.height];
+    const y = s.top != null ? s.top + sy : FLOOR_Y + dy - img.height + sy;
+    ctx.drawImage(img, sx, sy, sw, sh, Math.round(ox + dx), Math.round(y), sw, sh);
+  });
+}
+
 function drawFurniture(layer, t) {
   for (const item of scene.furniture) {
     if ((item.layer || 'back') !== layer) continue;
     if (item.at.desk != null) {
-      scene.desks.forEach((_, d) => drawShapes(item.shapes, anchorX(item.at, d), t));
+      scene.desks.forEach((_, d) => drawItem(item, anchorX(item.at, d), t));
     } else {
-      drawShapes(item.shapes, anchorX(item.at), t);
+      drawItem(item, anchorX(item.at), t);
     }
   }
 }
 
+const TILE = 16;
+const WALL_HEIGHT = 2 * TILE;
+
+function drawTile(sheet, [col, row], x, y) {
+  ctx.drawImage(sheet, col * TILE, row * TILE, TILE, TILE, x, y, TILE, TILE);
+}
+
 function drawBackground(t) {
-  rect(scene.background.wall, 0, 0, W, canvas.height);
+  const bg = scene.background;
+  const walls = bg.wallArt && Artwork.get(bg.wallArt.img);
+  const floors = bg.floorArt && Artwork.get(bg.floorArt.img);
+
+  if (walls && floors) {
+    // Tiled wall (two tiles tall) above a tiled floor that fills the rest of the strip.
+    for (let x = 0; x < W; x += TILE) {
+      drawTile(walls, bg.wallArt.top, x, 0);
+      drawTile(walls, bg.wallArt.bottom, x, TILE);
+      for (let y = WALL_HEIGHT; y < canvas.height; y += TILE) drawTile(floors, bg.floorArt.tile, x, y);
+    }
+    return;
+  }
+
+  rect(bg.wall, 0, 0, W, canvas.height);
   for (const s of stars) rect(Math.sin(t / 600 + s.p) > 0.2 ? '#ffffff' : '#8892b0', s.x, s.y, 1, 1);
-  rect(scene.background.floor, 0, FLOOR_Y, W, canvas.height - FLOOR_Y);
+  rect(bg.floor, 0, FLOOR_Y, W, canvas.height - FLOOR_Y);
 }
 
 // ---- NPCs ------------------------------------------------------------------
@@ -230,7 +271,7 @@ window.island.onRemove(() => removeNpc());
 window.island.onAgentEvent(onAgentEvent);
 window.island.onScene(applyScene);
 
-Promise.all([window.island.getScene(), Characters.init()]).then(([initial]) => {
+Promise.all([window.island.getScene(), Characters.init(), Artwork.init()]).then(([initial]) => {
   applyScene(initial);
   addNpc();
 });

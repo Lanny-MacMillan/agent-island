@@ -21,4 +21,11 @@ function characterParts() {
   };
 }
 
-module.exports = { characterParts };
+const ART_DIR = path.join(__dirname, '..', 'assets', 'modern-interiors');
+
+// Root URL that scene sprite paths are relative to, or null when the art pack isn't installed.
+function artBase() {
+  return fs.existsSync(ART_DIR) ? pathToFileURL(ART_DIR).href : null;
+}
+
+module.exports = { characterParts, artBase };

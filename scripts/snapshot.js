@@ -5,7 +5,7 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { loadScene } = require('../src/scene');
-const { characterParts } = require('../src/assets');
+const { characterParts, artBase } = require('../src/assets');
 
 const [outDir, requested = 'office'] = process.argv.slice(2);
 const names = [requested];
@@ -33,6 +33,8 @@ async function snap(name) {
   ipcMain.handle('scene:current', () => scene);
   ipcMain.removeHandler('assets:character-parts');
   ipcMain.handle('assets:character-parts', () => characterParts());
+  ipcMain.removeHandler('assets:art-base');
+  ipcMain.handle('assets:art-base', () => artBase());
 
   const win = new BrowserWindow({
     width: 1728,

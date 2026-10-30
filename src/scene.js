@@ -65,6 +65,9 @@ function validate(scene) {
     for (const s of item.shapes) {
       if (!s.c || !Array.isArray(s.r) || s.r.length !== 4) fail(`furniture[${i}] has a malformed shape`);
     }
+    for (const s of [].concat(item.sprite || [])) {
+      if (typeof s.img !== 'string') fail(`furniture[${i}] has a sprite without an img path`);
+    }
   });
   return scene;
 }

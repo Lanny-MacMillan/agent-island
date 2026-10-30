@@ -31,6 +31,32 @@ validates (see `src/scene.js`). Preview one offscreen with
 - `blink` alternates the shape between `c` and `c2` every `ms` milliseconds; `c2: "none"` hides it.
 - `layer` is `back` (behind agents, the default) or `front` (in front, e.g. a couch seat that hides legs).
 
+## Sprites
+
+An item can carry a `sprite` (one object or an array) in addition to its `shapes`. Sprites use
+images from the art pack, so `shapes` stays as the fallback drawn when the pack isn't installed.
+
+```json
+{ "id": "copier", "at": { "station": "copier", "dx": -9 },
+  "shapes": [ ... ],
+  "sprite": { "img": "1_Interiors/16x16/.../Conference_Hall_Singles_Shadowless_41.png", "at": [1, 0] } }
+```
+
+- `img` is relative to `assets/modern-interiors/`.
+- `at` is `[dx, dy]` from the item's anchor. The image's bottom edge sits on the floor line, plus `dy`.
+- `top` draws the image that many pixels from the top of the strip instead (wall decor).
+- `clip` is `[sx, sy, sw, sh]`, the part of the image to draw. Draw an item twice, once on the
+  `back` layer and once on the `front` layer with a `clip`, to put agents inside it (armchairs).
+
+## Backgrounds, poses, standing spots
+
+- `background.wallArt` is `{ "img", "top": [col,row], "bottom": [col,row] }`: two stacked 16px tiles
+  from a sheet, repeated across a 32px wall. `background.floorArt` is `{ "img", "tile": [col,row] }`
+  and fills everything below. Both need to load, otherwise the plain `wall`/`floor` colors are used.
+- `poses` maps a station to `[animation, facing]` for the character art (`idle`, `walk`, `sit`,
+  `phone`, `read`; facings `right`, `up`, `left`, `down`).
+- `stand` shifts where agents stand at a station (px), so they don't hide small furniture.
+
 ## Extending a scene
 
 ```json

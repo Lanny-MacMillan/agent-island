@@ -2,7 +2,7 @@ const { app, BrowserWindow, screen, globalShortcut, ipcMain } = require('electro
 const path = require('path');
 const { startBridge } = require('./bridge');
 const { loadScene, listScenes } = require('./scene');
-const { characterParts } = require('./assets');
+const { characterParts, artBase } = require('./assets');
 
 // Only scenes that load and validate are offered; a broken scene file is logged, not fatal.
 const sceneNames = listScenes().filter((name) => {
@@ -63,6 +63,7 @@ function createWindow() {
 app.whenReady().then(() => {
   ipcMain.handle('scene:current', () => loadScene(sceneNames[sceneIndex]));
   ipcMain.handle('assets:character-parts', () => characterParts());
+  ipcMain.handle('assets:art-base', () => artBase());
   createWindow();
 });
 app.on('will-quit', () => globalShortcut.unregisterAll());
