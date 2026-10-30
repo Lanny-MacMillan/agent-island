@@ -74,4 +74,9 @@ automatically. Without the art installed, only the drawn `!` bubble for `attenti
 ```
 
 Top-level keys replace the base's wholesale (so give a full `background`). `furnitureAdd` appends
-to the base's furniture and `recolor` swaps shape colors across the result.
+to the base's furniture and `recolor` swaps shape colors across the result. `itemPatch` swaps parts
+of one inherited item by its `id`, for example `{ "shelf": { "sprite": { ... } } }`, so a theme can
+re-skin a station without repeating the whole furniture list.
+
+`characters` styles the agents: `{ "accessoryStyles": ["09_Zombie", ...], "accessoryChance": 0.9 }`
+picks which accessories from the character parts agents wear and how often (see `halloween.json`).

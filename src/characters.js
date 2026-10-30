@@ -16,8 +16,16 @@ const Characters = (() => {
   const ACCESSORY = /^Accessory_(03_Backpack|04_Snapback|11_Beanie|12_Mustache|13_Beard|15_Glasses|16_Monocle)_/;
 
   let parts = null;
+  let style = {};
   const images = new Map();
   const sprites = new Map();
+
+  // A scene can choose which accessories agents wear (`accessoryStyles`, like "09_Zombie") and how
+  // often (`accessoryChance`). Changing it re-rolls every agent's look.
+  function configure(next) {
+    style = next || {};
+    sprites.clear();
+  }
 
   async function init() {
     parts = await window.island.getCharacterParts();
@@ -50,8 +58,12 @@ const Characters = (() => {
       ['Outfits', pick(parts.outfits)],
       ['Hairstyles', pick(parts.hairstyles)],
     ];
-    const accessories = parts.accessories.filter((f) => ACCESSORY.test(f));
-    if (accessories.length && rand() < 0.4) layers.push(['Accessories', pick(accessories)]);
+    const allowed = style.accessoryStyles
+      ? new RegExp(`^Accessory_(${style.accessoryStyles.join('|')})_`)
+      : ACCESSORY;
+    const accessories = parts.accessories.filter((f) => allowed.test(f));
+    const chance = style.accessoryChance ?? 0.4;
+    if (accessories.length && rand() < chance) layers.push(['Accessories', pick(accessories)]);
     return layers;
   }
 
@@ -104,5 +116,5 @@ const Characters = (() => {
     ctx.drawImage(sheet, frame * FW, anim.row * FH, FW, FH, Math.round(cx - FW / 2), Math.round(bottomY - FH), FW, FH);
   }
 
-  return { init, spriteFor, release, draw, HEIGHT: FH };
+  return { init, configure, spriteFor, release, draw, HEIGHT: FH };
 })();

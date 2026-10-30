@@ -34,9 +34,15 @@ function resolve(name, chain = []) {
   const base = resolve(raw.extends, [...chain, name]);
   const scene = { ...base, ...raw, name };
   scene.furniture = [...(raw.furniture || base.furniture), ...(raw.furnitureAdd || [])];
+  // `itemPatch` swaps parts of one inherited item by id, e.g. { "shelf": { "sprite": {...} } }.
+  for (const id of Object.keys(raw.itemPatch || {})) {
+    if (!scene.furniture.some((item) => item.id === id)) throw new Error(`scene "${name}": itemPatch targets unknown item "${id}"`);
+  }
+  scene.furniture = scene.furniture.map((item) => ({ ...item, ...((raw.itemPatch || {})[item.id] || {}) }));
   if (raw.recolor) scene.furniture = recolor(scene.furniture, raw.recolor);
   delete scene.extends;
   delete scene.furnitureAdd;
+  delete scene.itemPatch;
   delete scene.recolor;
   return scene;
 }

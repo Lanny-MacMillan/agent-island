@@ -1,4 +1,5 @@
 const { app, BrowserWindow, screen, globalShortcut, ipcMain } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const { startBridge } = require('./bridge');
 const { loadScene, listScenes } = require('./scene');
@@ -15,6 +16,26 @@ const sceneNames = listScenes().filter((name) => {
   }
 });
 let sceneIndex = Math.max(sceneNames.indexOf('office'), 0);
+
+// The chosen scene is remembered between launches in the app's user-data folder.
+const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
+
+function restoreScene() {
+  try {
+    const saved = sceneNames.indexOf(JSON.parse(fs.readFileSync(settingsFile(), 'utf8')).scene);
+    if (saved >= 0) sceneIndex = saved;
+  } catch {
+    // First launch, or an unreadable settings file: keep the default scene.
+  }
+}
+
+function rememberScene() {
+  try {
+    fs.writeFileSync(settingsFile(), JSON.stringify({ scene: sceneNames[sceneIndex] }));
+  } catch (err) {
+    console.error(`[scene] could not save choice: ${err.message}`);
+  }
+}
 
 // Share of the usable screen height the island occupies.
 const DOCK_HEIGHT_RATIO = 0.18;
@@ -55,12 +76,14 @@ function createWindow() {
   globalShortcut.register('CommandOrControl+Shift+-', () => win.webContents.send('npc:remove'));
   globalShortcut.register('CommandOrControl+Shift+]', () => {
     sceneIndex = (sceneIndex + 1) % sceneNames.length;
+    rememberScene();
     win.webContents.send('scene:set', loadScene(sceneNames[sceneIndex]));
   });
   globalShortcut.register('CommandOrControl+Shift+Q', () => app.quit());
 }
 
 app.whenReady().then(() => {
+  restoreScene();
   ipcMain.handle('scene:current', () => loadScene(sceneNames[sceneIndex]));
   ipcMain.handle('assets:character-parts', () => characterParts());
   ipcMain.handle('assets:art-base', () => artBase());

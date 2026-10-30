@@ -1,0 +1,135 @@
+{
+ "extends": "office",
+ "title": "Halloween",
+ "background": {
+  "wall": "rgba(40, 25, 50, 0.7)",
+  "floor": "rgba(60, 40, 50, 0.9)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    12,
+    10
+   ],
+   "bottom": [
+    12,
+    11
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    5,
+    20
+   ]
+  }
+ },
+ "characters": {
+  "accessoryStyles": [
+   "09_Zombie",
+   "05_Dino",
+   "02_Bee",
+   "01_Ladybug",
+   "07_Bataclava",
+   "08_Detective",
+   "17_Medical",
+   "10_Bolt"
+  ],
+  "accessoryChance": 0.9
+ },
+ "itemPatch": {
+  "shelf": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_175.png",
+    "at": [
+     -6,
+     0
+    ]
+   }
+  },
+  "board": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_54.png",
+    "at": [
+     -5,
+     0
+    ]
+   }
+  },
+  "rack": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_46.png",
+    "at": [
+     -9,
+     0
+    ]
+   }
+  },
+  "copier": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_123.png",
+    "at": [
+     -7,
+     0
+    ]
+   }
+  },
+  "meeting": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_105.png",
+    "at": [
+     -4,
+     0
+    ]
+   }
+  }
+ },
+ "furnitureAdd": [
+  {
+   "id": "web-left",
+   "at": {
+    "x": 0
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_27.png",
+    "top": 0
+   }
+  },
+  {
+   "id": "web-right",
+   "at": {
+    "fromRight": 16
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_24.png",
+    "top": 0
+   }
+  },
+  {
+   "id": "bat",
+   "at": {
+    "x": 0.172
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_1.png",
+    "top": 2
+   }
+  },
+  {
+   "id": "pumpkins",
+   "at": {
+    "fromRight": 40
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_10.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

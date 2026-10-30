@@ -20,6 +20,7 @@ let nextId = 0;
 
 function applyScene(next) {
   scene = next;
+  Characters.configure(scene.characters);
   stars = buildStars(scene.background.stars || 0);
 }
 
