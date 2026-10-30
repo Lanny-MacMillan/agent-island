@@ -4,6 +4,7 @@ const path = require('path');
 const { startBridge } = require('./bridge');
 const { loadScene, listScenes } = require('./scene');
 const { characterParts, artBase } = require('./assets');
+const { createTray } = require('./tray');
 
 // Only scenes that load and validate are offered; a broken scene file is logged, not fatal.
 const sceneNames = listScenes().filter((name) => {
@@ -40,6 +41,17 @@ function rememberScene() {
 // Share of the usable screen height the island occupies.
 const DOCK_HEIGHT_RATIO = 0.18;
 
+let mainWindow = null;
+let tray = null;
+
+// Used by both the menu-bar menu and the keyboard shortcut.
+function setScene(index) {
+  sceneIndex = index;
+  rememberScene();
+  mainWindow.webContents.send('scene:set', loadScene(sceneNames[sceneIndex]));
+  if (tray) tray.rebuild();
+}
+
 function createWindow() {
   const { workArea } = screen.getPrimaryDisplay();
   const dockHeight = Math.round(workArea.height * DOCK_HEIGHT_RATIO);
@@ -60,6 +72,7 @@ function createWindow() {
     },
   });
 
+  mainWindow = win;
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   // The island is decorative: let every click fall through to the apps underneath.
@@ -74,11 +87,7 @@ function createWindow() {
   // Manual spawning for testing without a live agent.
   globalShortcut.register('CommandOrControl+Shift+=', () => win.webContents.send('npc:add'));
   globalShortcut.register('CommandOrControl+Shift+-', () => win.webContents.send('npc:remove'));
-  globalShortcut.register('CommandOrControl+Shift+]', () => {
-    sceneIndex = (sceneIndex + 1) % sceneNames.length;
-    rememberScene();
-    win.webContents.send('scene:set', loadScene(sceneNames[sceneIndex]));
-  });
+  globalShortcut.register('CommandOrControl+Shift+]', () => setScene((sceneIndex + 1) % sceneNames.length));
   globalShortcut.register('CommandOrControl+Shift+Q', () => app.quit());
 }
 
@@ -87,7 +96,15 @@ app.whenReady().then(() => {
   ipcMain.handle('scene:current', () => loadScene(sceneNames[sceneIndex]));
   ipcMain.handle('assets:character-parts', () => characterParts());
   ipcMain.handle('assets:art-base', () => artBase());
+  // Menu-bar app: no Dock icon, the tray menu is the way to change scene or quit.
+  if (process.platform === 'darwin') app.dock.hide();
   createWindow();
+  tray = createTray({
+    sceneNames,
+    getSceneIndex: () => sceneIndex,
+    setScene,
+    getWindow: () => mainWindow,
+  });
 });
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', () => app.quit());
