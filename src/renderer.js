@@ -15,13 +15,14 @@ const SHIRTS = ['#e4572e', '#29a3a3', '#f3a712', '#7a5cfa', '#6bbf59', '#e0457b'
 // Where each kind of work happens, as a fraction of the strip's width.
 const DESK_SLOTS = [0.04, 0.13, 0.22, 0.31];
 const STATIONS = {
-  copier: 0.42,
-  shelf: 0.52,
-  rack: 0.62,
-  board: 0.72,
-  meeting: 0.82,
-  coffee: 0.93,
+  copier: 0.40,
+  shelf: 0.49,
+  rack: 0.58,
+  board: 0.67,
+  meeting: 0.77,
+  couch: 0.89,
 };
+const COUCH_SEATS = 3;
 
 // Which tool sends the agent where. Anything unlisted means desk work.
 const TOOL_STATION = {
@@ -43,12 +44,12 @@ function addNpc(sessionId = null) {
   const npc = {
     id: nextId++,
     sessionId,
-    station: 'coffee',
+    station: 'couch',
+    attention: false, // true while the agent is waiting on the user
     x: Math.random() * (W - 20) + 10,
     dir: 1,
     shirt: SHIRTS[nextId % SHIRTS.length],
     phase: Math.random() * Math.PI * 2,
-    wander: 0,
   };
   npcs.push(npc);
   return npc;
@@ -62,16 +63,31 @@ function removeNpc(sessionId) {
 function onAgentEvent({ id, event, tool }) {
   if (event === 'SessionEnd') return removeNpc(id);
   const npc = npcs.find((n) => n.sessionId === id) || addNpc(id);
+  // Claude is asking for something: stay put, turn to face the user.
+  if (event === 'Notification') {
+    npc.attention = true;
+    return;
+  }
+  npc.attention = false;
   if (event === 'PreToolUse') npc.station = TOOL_STATION[tool] || 'desk';
   else if (event === 'UserPromptSubmit') npc.station = 'desk';
-  else npc.station = 'coffee'; // SessionStart, Stop
+  else npc.station = 'couch'; // SessionStart, Stop: done and waiting for the next prompt
 }
 
 function targetX(n) {
+  if (n.attention) return n.x;
   const i = npcs.indexOf(n);
   if (n.station === 'desk') return DESK_SLOTS[i % DESK_SLOTS.length] * W + 6;
+  if (n.station === 'couch') {
+    const seat = npcs.filter((o) => o.station === 'couch' && !o.attention).indexOf(n);
+    return couchX() + 3 + (seat % COUCH_SEATS) * 10;
+  }
   // Spread agents sharing a station so they don't stack on one pixel.
-  return STATIONS[n.station] * W + ((i % 3) - 1) * 9 + n.wander;
+  return STATIONS[n.station] * W + ((i % 3) - 1) * 9;
+}
+
+function couchX() {
+  return STATIONS.couch * W - 17;
 }
 
 // ---- furniture -------------------------------------------------------------
@@ -139,6 +155,17 @@ function drawCoffee(x, t) {
   if (Math.floor(t / 400) % 2) rect('#cfd4dc', x + 4, FLOOR_Y - 6, 1, 1); // steam
 }
 
+// The couch is drawn in two layers so seated NPCs sit between the back and the seat front.
+function drawCouchBack(x) {
+  rect('#7a3b4a', x, FLOOR_Y - 17, 34, 11);
+}
+
+function drawCouchFront(x) {
+  rect('#a24d63', x, FLOOR_Y - 6, 34, 6); // seat
+  rect('#8c3f54', x - 2, FLOOR_Y - 11, 3, 11); // arms
+  rect('#8c3f54', x + 33, FLOOR_Y - 11, 3, 11);
+}
+
 function drawOffice(t) {
   rect('rgba(30, 34, 48, 0.55)', 0, 0, W, canvas.height); // back wall
   rect('rgba(48, 53, 74, 0.9)', 0, FLOOR_Y, W, canvas.height - FLOOR_Y); // floor
@@ -150,22 +177,39 @@ function drawOffice(t) {
   drawRack(STATIONS.rack * W - 7, t);
   drawBoard(STATIONS.board * W - 11);
   drawMeeting(STATIONS.meeting * W - 12);
-  drawCoffee(STATIONS.coffee * W - 5, t);
+  drawCoffee(W - 14, t);
+  drawCouchBack(couchX());
 }
 
 // ---- NPCs ------------------------------------------------------------------
 
 function drawNpc(n, t, walking) {
+  const sitting = !walking && !n.attention && n.station === 'couch';
+  const facingFront = sitting || n.attention;
   const step = walking ? Math.floor((t / 160 + n.phase) % 2) : 0;
   const x = Math.round(n.x);
-  const y = FLOOR_Y;
+  // Seated NPCs drop 3px so the couch's seat front hides their legs.
+  const y = sitting ? FLOOR_Y - 3 : FLOOR_Y;
   rect('#2b2d42', x + 1, y - 3, 1, 3 - step); // legs
   rect('#2b2d42', x + 4, y - 3, 1, 2 + step);
   rect(n.shirt, x, y - 8, 6, 5); // body
   rect('#f2c9a0', x + 1, y - 13, 4, 5); // head
-  rect('#111', x + (n.dir > 0 ? 4 : 1), y - 11, 1, 1); // eye
+  if (facingFront) {
+    rect('#111', x + 1, y - 11, 1, 1); // both eyes
+    rect('#111', x + 4, y - 11, 1, 1);
+  } else {
+    rect('#111', x + (n.dir > 0 ? 4 : 1), y - 11, 1, 1); // eye on the facing side
+  }
 
-  if (!walking && n.station !== 'coffee') {
+  if (n.attention) {
+    // Waving hand and a bobbing "!" bubble.
+    const wave = Math.floor((t / 200 + n.phase) % 2);
+    rect('#f2c9a0', x + 6, y - 10 - wave, 1, 2);
+    const bob = Math.floor(t / 350) % 2;
+    rect('#f4f4f0', x - 1, y - 24 - bob, 8, 8);
+    rect('#e4572e', x + 3, y - 23 - bob, 1, 4);
+    rect('#e4572e', x + 3, y - 18 - bob, 1, 1);
+  } else if (!walking && !sitting) {
     // Working: hands moving out in front of the body.
     const tap = Math.floor((t / 120 + n.phase) % 2);
     rect('#f2c9a0', x + (n.dir > 0 ? 6 : -1), y - 7 + tap, 1, 1);
@@ -177,9 +221,6 @@ function tick(t) {
   drawOffice(t);
 
   for (const n of npcs) {
-    // Idle agents drift around the coffee machine instead of freezing.
-    if (n.station === 'coffee' && Math.random() < 0.004) n.wander = (Math.random() - 0.5) * 40;
-
     const dx = targetX(n) - n.x;
     const walking = Math.abs(dx) > 1;
     if (walking) {
@@ -188,6 +229,7 @@ function tick(t) {
     }
     drawNpc(n, t, walking);
   }
+  drawCouchFront(couchX());
   requestAnimationFrame(tick);
 }
 

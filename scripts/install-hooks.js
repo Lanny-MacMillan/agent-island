@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const { PORT } = require('../src/bridge');
 
-const EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'Stop', 'SessionEnd'];
+const EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'Notification', 'Stop', 'SessionEnd'];
 const COMMAND = `curl -s -m 1 -X POST -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:${PORT}/event >/dev/null 2>&1 || true`;
 
 const ours = Object.fromEntries(
