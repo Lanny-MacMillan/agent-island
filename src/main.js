@@ -1,6 +1,19 @@
-const { app, BrowserWindow, screen, globalShortcut } = require('electron');
+const { app, BrowserWindow, screen, globalShortcut, ipcMain } = require('electron');
 const path = require('path');
 const { startBridge } = require('./bridge');
+const { loadScene, listScenes } = require('./scene');
+
+// Only scenes that load and validate are offered; a broken scene file is logged, not fatal.
+const sceneNames = listScenes().filter((name) => {
+  try {
+    loadScene(name);
+    return true;
+  } catch (err) {
+    console.error(`[scene] skipping: ${err.message}`);
+    return false;
+  }
+});
+let sceneIndex = Math.max(sceneNames.indexOf('office'), 0);
 
 // Share of the usable screen height the island occupies.
 const DOCK_HEIGHT_RATIO = 0.18;
@@ -39,9 +52,16 @@ function createWindow() {
   // Manual spawning for testing without a live agent.
   globalShortcut.register('CommandOrControl+Shift+=', () => win.webContents.send('npc:add'));
   globalShortcut.register('CommandOrControl+Shift+-', () => win.webContents.send('npc:remove'));
+  globalShortcut.register('CommandOrControl+Shift+]', () => {
+    sceneIndex = (sceneIndex + 1) % sceneNames.length;
+    win.webContents.send('scene:set', loadScene(sceneNames[sceneIndex]));
+  });
   globalShortcut.register('CommandOrControl+Shift+Q', () => app.quit());
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  ipcMain.handle('scene:current', () => loadScene(sceneNames[sceneIndex]));
+  createWindow();
+});
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', () => app.quit());

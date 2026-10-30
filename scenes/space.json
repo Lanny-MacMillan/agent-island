@@ -1,0 +1,19 @@
+{
+ "extends": "office",
+ "title": "Space Station",
+ "shirts": ["#ff9f1c", "#2ec4b6", "#e71d36", "#cbf3f0", "#9b5de5", "#fee440"],
+ "background": {
+  "wall": "rgba(8, 10, 30, 0.72)",
+  "floor": "rgba(40, 46, 70, 0.95)",
+  "stars": 40
+ },
+ "recolor": {
+  "#8a5a34": "#6c7a96",
+  "#6b4226": "#4b5873",
+  "#4a2e18": "#33405a",
+  "#7b4b2a": "#58698a",
+  "#7a3b4a": "#1f6f78",
+  "#a24d63": "#2a9aa5",
+  "#8c3f54": "#238089"
+ }
+}

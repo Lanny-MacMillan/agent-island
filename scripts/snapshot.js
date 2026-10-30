@@ -1,0 +1,57 @@
+// Dev tool: renders a scene offscreen with agents in a spread of states and saves a PNG.
+// Usage: npx electron scripts/snapshot.js <outDir> [scene]
+// One scene per run: opening a second window in the same process fails to load.
+const { app, BrowserWindow, ipcMain } = require('electron');
+const fs = require('fs');
+const path = require('path');
+const { loadScene } = require('../src/scene');
+
+const [outDir, requested = 'office'] = process.argv.slice(2);
+const names = [requested];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// One agent per interesting state, then everyone is placed straight onto their target.
+const EVENTS = [
+  { id: 'a', event: 'PreToolUse', tool: 'Edit' },
+  { id: 'b', event: 'PreToolUse', tool: 'Write' },
+  { id: 'c', event: 'PreToolUse', tool: 'Read' },
+  { id: 'd', event: 'PreToolUse', tool: 'Bash' },
+  { id: 'e', event: 'PreToolUse', tool: 'WebSearch' },
+  { id: 'f', event: 'PreToolUse', tool: 'Task' },
+  { id: 'g', event: 'Stop' },
+  { id: 'h', event: 'Stop' },
+  { id: 'i', event: 'Notification' },
+];
+
+async function snap(name) {
+  const scene = loadScene(name);
+  ipcMain.removeHandler('scene:current');
+  ipcMain.handle('scene:current', () => scene);
+
+  const win = new BrowserWindow({
+    width: 1728,
+    height: 162,
+    show: false,
+    backgroundColor: '#c8ccd4',
+    webPreferences: { preload: path.join(__dirname, '../src/preload.js'), backgroundThrottling: false },
+  });
+  await win.loadFile(path.join(__dirname, '../src/index.html'));
+  await sleep(600);
+  await win.webContents.executeJavaScript(`
+    npcs.length = 0;
+    ${JSON.stringify(EVENTS)}.forEach(onAgentEvent);
+    npcs.forEach((n) => { n.x = targetX(n); });
+  `);
+  await sleep(400);
+  const image = await win.webContents.capturePage();
+  fs.mkdirSync(outDir, { recursive: true });
+  const file = path.join(outDir, `${name}.png`);
+  fs.writeFileSync(file, image.toPNG());
+  console.log(`wrote ${file}`);
+  win.destroy();
+}
+
+app.whenReady().then(async () => {
+  for (const name of names) await snap(name);
+  app.quit();
+});

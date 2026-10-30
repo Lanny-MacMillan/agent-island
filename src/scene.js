@@ -1,0 +1,84 @@
+const fs = require('fs');
+const path = require('path');
+
+const SCENE_DIR = path.join(__dirname, '..', 'scenes');
+const NAME = /^[a-z0-9-]+$/;
+
+function readJson(name) {
+  if (!NAME.test(name)) throw new Error(`invalid scene name "${name}"`);
+  const file = path.join(SCENE_DIR, `${name}.json`);
+  if (!fs.existsSync(file)) throw new Error(`scene "${name}" not found`);
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function recolor(furniture, map) {
+  const lower = Object.fromEntries(Object.entries(map).map(([k, v]) => [k.toLowerCase(), v]));
+  const swap = (c) => lower[String(c).toLowerCase()] || c;
+  return furniture.map((item) => ({
+    ...item,
+    shapes: item.shapes.map((s) => ({
+      ...s,
+      c: swap(s.c),
+      ...(s.blink ? { blink: { ...s.blink, c2: swap(s.blink.c2) } } : {}),
+    })),
+  }));
+}
+
+// A scene may `extends` another: its own keys replace the base's (shallow), `furnitureAdd`
+// appends to the base's furniture, and `recolor` swaps shape colors across the result.
+function resolve(name, chain = []) {
+  if (chain.includes(name)) throw new Error(`scene "${name}" extends itself (${[...chain, name].join(' -> ')})`);
+  const raw = readJson(name);
+  if (!raw.extends) return { ...raw, name };
+
+  const base = resolve(raw.extends, [...chain, name]);
+  const scene = { ...base, ...raw, name };
+  scene.furniture = [...(raw.furniture || base.furniture), ...(raw.furnitureAdd || [])];
+  if (raw.recolor) scene.furniture = recolor(scene.furniture, raw.recolor);
+  delete scene.extends;
+  delete scene.furnitureAdd;
+  delete scene.recolor;
+  return scene;
+}
+
+function validate(scene) {
+  const fail = (msg) => {
+    throw new Error(`scene "${scene.name}": ${msg}`);
+  };
+  if (!Array.isArray(scene.shirts) || !scene.shirts.length) fail('shirts must be a non-empty array');
+  if (!scene.background || !scene.background.wall || !scene.background.floor) fail('background needs wall and floor');
+  if (!Array.isArray(scene.desks) || !scene.desks.length) fail('desks must be a non-empty array');
+  if (!scene.stations || typeof scene.stations !== 'object') fail('stations missing');
+  const rest = scene.rest;
+  if (!rest || !(rest.station in scene.stations) || !Array.isArray(rest.seats) || !rest.seats.length) {
+    fail('rest needs a known station and a seats array');
+  }
+  for (const [tool, station] of Object.entries(scene.toolStations || {})) {
+    if (station !== 'desk' && !(station in scene.stations)) fail(`tool ${tool} maps to unknown station "${station}"`);
+  }
+  if (!Array.isArray(scene.furniture)) fail('furniture must be an array');
+  scene.furniture.forEach((item, i) => {
+    if (!item.at || !Array.isArray(item.shapes)) fail(`furniture[${i}] needs "at" and "shapes"`);
+    if (item.at.station != null && !(item.at.station in scene.stations)) {
+      fail(`furniture[${i}] anchors to unknown station "${item.at.station}"`);
+    }
+    for (const s of item.shapes) {
+      if (!s.c || !Array.isArray(s.r) || s.r.length !== 4) fail(`furniture[${i}] has a malformed shape`);
+    }
+  });
+  return scene;
+}
+
+function loadScene(name) {
+  return validate(resolve(name));
+}
+
+function listScenes() {
+  return fs
+    .readdirSync(SCENE_DIR)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => f.slice(0, -5))
+    .sort();
+}
+
+module.exports = { loadScene, listScenes };
