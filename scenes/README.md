@@ -57,6 +57,14 @@ images from the art pack, so `shapes` stays as the fallback drawn when the pack 
   `phone`, `read`; facings `right`, `up`, `left`, `down`).
 - `stand` shifts where agents stand at a station (px), so they don't hide small furniture.
 
+## Emote bubbles
+
+`emotes` picks 16x16 bubbles from a sheet to show above an agent's head: `{ "img", "ms", "sleepAfterSec",
+"kinds": { "think": [col,row], ... } }`. Each kind is the `[col, row]` of its first frame and the next
+column is its second frame. `toolEmotes` maps a tool name to a kind (unlisted tools show `think`).
+The kinds `attention` (waiting on the user) and `sleep` (resting for `sleepAfterSec`, default 180) are used
+automatically. Without the art installed, only the drawn `!` bubble for `attention` appears.
+
 ## Extending a scene
 
 ```json

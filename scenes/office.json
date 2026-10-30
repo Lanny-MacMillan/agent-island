@@ -910,5 +910,57 @@
  "stand": {
   "copier": -14,
   "rack": -14
+ },
+ "emotes": {
+  "img": "4_User_Interface_Elements/UI_thinking_emotes_animation_16x16.png",
+  "ms": 450,
+  "sleepAfterSec": 180,
+  "kinds": {
+   "attention": [
+    0,
+    5
+   ],
+   "think": [
+    2,
+    9
+   ],
+   "edit": [
+    4,
+    4
+   ],
+   "read": [
+    2,
+    5
+   ],
+   "search": [
+    2,
+    6
+   ],
+   "run": [
+    0,
+    8
+   ],
+   "agent": [
+    2,
+    9
+   ],
+   "sleep": [
+    6,
+    5
+   ]
+  }
+ },
+ "toolEmotes": {
+  "Edit": "edit",
+  "MultiEdit": "edit",
+  "Write": "edit",
+  "Read": "read",
+  "Grep": "read",
+  "Glob": "read",
+  "Bash": "run",
+  "WebFetch": "search",
+  "WebSearch": "search",
+  "Task": "agent",
+  "Agent": "agent"
  }
 }

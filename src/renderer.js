@@ -40,6 +40,8 @@ function addNpc(sessionId = null) {
     sessionId,
     station: 'rest',
     attention: false, // true while the agent is waiting on the user
+    emote: null, // bubble kind shown while working, from the scene's `emotes`
+    restSince: Date.now(),
     x: Math.random() * (W - 20) + 10,
     dir: 1,
     shirtIndex: nextId,
@@ -69,9 +71,17 @@ function onAgentEvent({ id, event, tool }) {
     return;
   }
   npc.attention = false;
-  if (event === 'PreToolUse') npc.station = scene.toolStations[tool] || 'desk';
-  else if (event === 'UserPromptSubmit') npc.station = 'desk';
-  else npc.station = 'rest'; // SessionStart, Stop: done and waiting for the next prompt
+  npc.emote = null;
+  if (event === 'PreToolUse') {
+    npc.station = scene.toolStations[tool] || 'desk';
+    npc.emote = (scene.toolEmotes && scene.toolEmotes[tool]) || 'think';
+  } else if (event === 'UserPromptSubmit') {
+    npc.station = 'desk';
+    npc.emote = 'think';
+  } else {
+    npc.station = 'rest'; // SessionStart, Stop: done and waiting for the next prompt
+    npc.restSince = Date.now();
+  }
 }
 
 function restX() {
@@ -199,12 +209,36 @@ function drawBubble(cx, topY, t) {
   rect('#e4572e', cx, topY - 3 - bob, 1, 1);
 }
 
+// Which emote bubble an agent shows: waiting on the user, working, or asleep after a long rest.
+function emoteKind(n) {
+  if (n.attention) return 'attention';
+  if (n.station === scene.rest.station) {
+    const after = ((scene.emotes && scene.emotes.sleepAfterSec) || 180) * 1000;
+    return Date.now() - n.restSince > after ? 'sleep' : null;
+  }
+  return n.emote;
+}
+
+// Returns false when the scene has no emotes or the art isn't loaded, so callers can fall back.
+function drawEmote(kind, cx, headTop) {
+  const cfg = scene.emotes;
+  const sheet = cfg && Artwork.get(cfg.img);
+  if (!sheet || !cfg.kinds[kind]) return false;
+  const [col, row] = cfg.kinds[kind];
+  const frame = Math.floor(performance.now() / (cfg.ms || 450)) % 2;
+  ctx.drawImage(sheet, (col + frame) * TILE, row * TILE, TILE, TILE, Math.round(cx - TILE / 2), Math.round(headTop - 13), TILE, TILE);
+  return true;
+}
+
 function drawSpriteNpc(n, sheet, t, walking, seated) {
   const [pose, facing] = poseFor(n, walking, seated);
   const bottom = !walking && seated ? FLOOR_Y - scene.rest.sitDrop : FLOOR_Y;
   const cx = n.x + 3;
   Characters.draw(ctx, sheet, pose, facing, t, cx, bottom, n.phase);
-  if (n.attention) drawBubble(cx, bottom - Characters.HEIGHT, t);
+
+  const kind = walking ? null : emoteKind(n);
+  const headTop = bottom - Characters.HEIGHT;
+  if (kind && !drawEmote(kind, cx, headTop) && n.attention) drawBubble(cx, headTop, t);
 }
 
 function drawNpc(n, t, walking, seated) {

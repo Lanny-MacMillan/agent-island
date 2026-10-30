@@ -51,6 +51,8 @@ async function snap(name) {
     npcs.length = 0;
     ${JSON.stringify(EVENTS)}.forEach(onAgentEvent);
     npcs.forEach((n) => { n.x = targetX(n); });
+    const sleeper = npcs.find((n) => n.sessionId === 'h');
+    if (sleeper) sleeper.restSince = 0; // long enough ago to be asleep
   `);
   await sleep(1500); // character layers load asynchronously
   const image = await win.webContents.capturePage();

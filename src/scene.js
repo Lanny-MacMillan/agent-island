@@ -56,6 +56,9 @@ function validate(scene) {
   for (const [tool, station] of Object.entries(scene.toolStations || {})) {
     if (station !== 'desk' && !(station in scene.stations)) fail(`tool ${tool} maps to unknown station "${station}"`);
   }
+  if (scene.emotes && (typeof scene.emotes.img !== 'string' || typeof scene.emotes.kinds !== 'object')) {
+    fail('emotes needs an img path and a kinds map');
+  }
   if (!Array.isArray(scene.furniture)) fail('furniture must be an array');
   scene.furniture.forEach((item, i) => {
     if (!item.at || !Array.isArray(item.shapes)) fail(`furniture[${i}] needs "at" and "shapes"`);
