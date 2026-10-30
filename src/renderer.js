@@ -73,16 +73,27 @@ function restX() {
   return scene.stations[scene.rest.station] * W + scene.rest.dx;
 }
 
-function targetX(n) {
-  if (n.attention) return n.x;
-  const i = npcs.indexOf(n);
-  if (n.station === 'desk') return scene.desks[i % scene.desks.length] * W + 6;
-  if (n.station === scene.rest.station) {
-    const seat = npcs.filter((o) => o.station === n.station && !o.attention).indexOf(n);
-    return restX() + scene.rest.seats[seat % scene.rest.seats.length];
+// Where an agent wants to be and whether that spot is a seat. Agents sharing a station are
+// ranked so they spread out instead of stacking on one pixel.
+function placement(n) {
+  if (n.attention) return { x: n.x, seated: false };
+  const mates = npcs.filter((o) => o.station === n.station && !o.attention);
+  const rank = mates.indexOf(n);
+  if (n.station === 'desk') {
+    const lap = Math.floor(rank / scene.desks.length);
+    return { x: scene.desks[rank % scene.desks.length] * W + 6 + lap * 8, seated: false };
   }
-  // Spread agents sharing a station so they don't stack on one pixel.
-  return scene.stations[n.station] * W + ((i % 3) - 1) * 9;
+  if (n.station === scene.rest.station) {
+    const seats = scene.rest.seats;
+    if (rank < seats.length) return { x: restX() + seats[rank], seated: true };
+    // More agents than seats: the rest stand beside the couch.
+    return { x: restX() - 8 - (rank - seats.length) * 8, seated: false };
+  }
+  return { x: scene.stations[n.station] * W + (rank - (mates.length - 1) / 2) * 8, seated: false };
+}
+
+function targetX(n) {
+  return placement(n).x;
 }
 
 // ---- scene drawing ---------------------------------------------------------
@@ -127,8 +138,8 @@ function drawBackground(t) {
 
 // ---- NPCs ------------------------------------------------------------------
 
-function drawNpc(n, t, walking) {
-  const sitting = !walking && !n.attention && n.station === scene.rest.station;
+function drawNpc(n, t, walking, seated) {
+  const sitting = !walking && seated;
   const facingFront = sitting || n.attention;
   const step = walking ? Math.floor((t / 160 + n.phase) % 2) : 0;
   const x = Math.round(n.x);
@@ -168,13 +179,14 @@ function tick(t) {
     drawFurniture('back', t);
 
     for (const n of npcs) {
-      const dx = targetX(n) - n.x;
+      const spot = placement(n);
+      const dx = spot.x - n.x;
       const walking = Math.abs(dx) > 1;
       if (walking) {
         n.dir = dx > 0 ? 1 : -1;
         n.x += Math.sign(dx) * Math.min(0.9, Math.abs(dx));
       }
-      drawNpc(n, t, walking);
+      drawNpc(n, t, walking, spot.seated);
     }
 
     drawFurniture('front', t);

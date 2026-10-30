@@ -11,7 +11,7 @@ const names = [requested];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // One agent per interesting state, then everyone is placed straight onto their target.
-const EVENTS = [
+const MIXED = [
   { id: 'a', event: 'PreToolUse', tool: 'Edit' },
   { id: 'b', event: 'PreToolUse', tool: 'Write' },
   { id: 'c', event: 'PreToolUse', tool: 'Read' },
@@ -22,6 +22,9 @@ const EVENTS = [
   { id: 'h', event: 'Stop' },
   { id: 'i', event: 'Notification' },
 ];
+// `crowd` as the third argument puts seven agents on desk work, to check they don't stack.
+const CROWD = Array.from({ length: 7 }, (_, i) => ({ id: `c${i}`, event: 'PreToolUse', tool: 'Edit' }));
+const EVENTS = process.argv[4] === 'crowd' ? CROWD : MIXED;
 
 async function snap(name) {
   const scene = loadScene(name);

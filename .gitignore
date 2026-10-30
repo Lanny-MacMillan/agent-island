@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .DS_Store
+
+# Purchased art: its license forbids redistributing it, so it stays local. See docs/ASSETS.md.
+assets/
