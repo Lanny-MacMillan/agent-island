@@ -49,9 +49,14 @@ function addNpc(sessionId = null) {
   return npc;
 }
 
+const spriteKey = (n) => n.sessionId ?? `npc-${n.id}`;
+
 function removeNpc(sessionId) {
   const i = sessionId == null ? npcs.length - 1 : npcs.findIndex((n) => n.sessionId === sessionId);
-  if (i >= 0) npcs.splice(i, 1);
+  if (i >= 0) {
+    Characters.release(spriteKey(npcs[i]));
+    npcs.splice(i, 1);
+  }
 }
 
 function onAgentEvent({ id, event, tool }) {
@@ -138,7 +143,33 @@ function drawBackground(t) {
 
 // ---- NPCs ------------------------------------------------------------------
 
+// Which animation and facing an agent uses, from what it is doing and the scene's `poses`.
+function poseFor(n, walking, seated) {
+  if (walking) return ['walk', n.dir > 0 ? 'right' : 'left'];
+  if (n.attention) return ['idle', 'down'];
+  if (n.station === scene.rest.station && !seated) return ['idle', 'down'];
+  return (scene.poses && scene.poses[n.station]) || ['idle', 'up'];
+}
+
+function drawBubble(cx, topY, t) {
+  const bob = Math.floor(t / 350) % 2;
+  rect('#f4f4f0', cx - 4, topY - 9 - bob, 8, 8);
+  rect('#e4572e', cx, topY - 8 - bob, 1, 4);
+  rect('#e4572e', cx, topY - 3 - bob, 1, 1);
+}
+
+function drawSpriteNpc(n, sheet, t, walking, seated) {
+  const [pose, facing] = poseFor(n, walking, seated);
+  const bottom = !walking && seated ? FLOOR_Y - scene.rest.sitDrop : FLOOR_Y;
+  const cx = n.x + 3;
+  Characters.draw(ctx, sheet, pose, facing, t, cx, bottom, n.phase);
+  if (n.attention) drawBubble(cx, bottom - Characters.HEIGHT, t);
+}
+
 function drawNpc(n, t, walking, seated) {
+  const sheet = Characters.spriteFor(spriteKey(n));
+  if (sheet) return drawSpriteNpc(n, sheet, t, walking, seated);
+
   const sitting = !walking && seated;
   const facingFront = sitting || n.attention;
   const step = walking ? Math.floor((t / 160 + n.phase) % 2) : 0;
@@ -199,7 +230,7 @@ window.island.onRemove(() => removeNpc());
 window.island.onAgentEvent(onAgentEvent);
 window.island.onScene(applyScene);
 
-window.island.getScene().then((initial) => {
+Promise.all([window.island.getScene(), Characters.init()]).then(([initial]) => {
   applyScene(initial);
   addNpc();
 });

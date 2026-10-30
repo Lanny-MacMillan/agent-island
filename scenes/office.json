@@ -39,11 +39,11 @@
  },
  "rest": {
   "station": "rest",
-  "dx": -17,
+  "dx": -26,
   "seats": [
-   3,
-   13,
-   23
+   6,
+   22,
+   38
   ],
   "sitDrop": 3
  },
@@ -685,7 +685,7 @@
    "layer": "back",
    "at": {
     "station": "rest",
-    "dx": -17
+    "dx": -26
    },
    "shapes": [
     {
@@ -693,7 +693,7 @@
      "r": [
       0,
       -17,
-      34,
+      52,
       11
      ]
     }
@@ -704,7 +704,7 @@
    "layer": "front",
    "at": {
     "station": "rest",
-    "dx": -17
+    "dx": -26
    },
    "shapes": [
     {
@@ -712,7 +712,7 @@
      "r": [
       0,
       -6,
-      34,
+      52,
       6
      ]
     },
@@ -728,7 +728,7 @@
     {
      "c": "#8c3f54",
      "r": [
-      33,
+      51,
       -11,
       3,
       11
@@ -736,5 +736,35 @@
     }
    ]
   }
- ]
+ ],
+ "poses": {
+  "desk": [
+   "sit",
+   "right"
+  ],
+  "shelf": [
+   "read",
+   "down"
+  ],
+  "board": [
+   "phone",
+   "down"
+  ],
+  "meeting": [
+   "idle",
+   "down"
+  ],
+  "copier": [
+   "idle",
+   "up"
+  ],
+  "rack": [
+   "idle",
+   "up"
+  ],
+  "rest": [
+   "phone",
+   "down"
+  ]
+ }
 }

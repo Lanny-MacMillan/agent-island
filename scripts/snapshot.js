@@ -5,6 +5,7 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { loadScene } = require('../src/scene');
+const { characterParts } = require('../src/assets');
 
 const [outDir, requested = 'office'] = process.argv.slice(2);
 const names = [requested];
@@ -30,11 +31,15 @@ async function snap(name) {
   const scene = loadScene(name);
   ipcMain.removeHandler('scene:current');
   ipcMain.handle('scene:current', () => scene);
+  ipcMain.removeHandler('assets:character-parts');
+  ipcMain.handle('assets:character-parts', () => characterParts());
 
   const win = new BrowserWindow({
     width: 1728,
     height: 162,
     show: false,
+    frame: false,
+    useContentSize: true,
     backgroundColor: '#c8ccd4',
     webPreferences: { preload: path.join(__dirname, '../src/preload.js'), backgroundThrottling: false },
   });
@@ -45,7 +50,7 @@ async function snap(name) {
     ${JSON.stringify(EVENTS)}.forEach(onAgentEvent);
     npcs.forEach((n) => { n.x = targetX(n); });
   `);
-  await sleep(400);
+  await sleep(1500); // character layers load asynchronously
   const image = await win.webContents.capturePage();
   fs.mkdirSync(outDir, { recursive: true });
   const file = path.join(outDir, `${name}.png`);
