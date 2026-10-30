@@ -1,0 +1,14 @@
+{
+  "name": "agent-island",
+  "version": "0.1.0",
+  "description": "A pixel office docked to the bottom of your screen, one NPC per working AI agent",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "electron": "^45.1.0"
+  }
+}

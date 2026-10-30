@@ -1,0 +1,47 @@
+const { app, BrowserWindow, screen, globalShortcut } = require('electron');
+const path = require('path');
+const { startBridge } = require('./bridge');
+
+// Share of the usable screen height the island occupies.
+const DOCK_HEIGHT_RATIO = 0.18;
+
+function createWindow() {
+  const { workArea } = screen.getPrimaryDisplay();
+  const dockHeight = Math.round(workArea.height * DOCK_HEIGHT_RATIO);
+
+  const win = new BrowserWindow({
+    x: workArea.x,
+    y: workArea.y + workArea.height - dockHeight,
+    width: workArea.width,
+    height: dockHeight,
+    transparent: true,
+    frame: false,
+    hasShadow: false,
+    resizable: false,
+    focusable: false,
+    skipTaskbar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+    },
+  });
+
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  // The island is decorative: let every click fall through to the apps underneath.
+  win.setIgnoreMouseEvents(true, { forward: true });
+  win.loadFile(path.join(__dirname, 'index.html'));
+
+  startBridge((evt) => {
+    console.log(`[bridge] ${evt.event} ${evt.tool || ''} ${evt.id}`);
+    win.webContents.send('agent:event', evt);
+  });
+
+  // Manual spawning for testing without a live agent.
+  globalShortcut.register('CommandOrControl+Shift+=', () => win.webContents.send('npc:add'));
+  globalShortcut.register('CommandOrControl+Shift+-', () => win.webContents.send('npc:remove'));
+  globalShortcut.register('CommandOrControl+Shift+Q', () => app.quit());
+}
+
+app.whenReady().then(createWindow);
+app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('window-all-closed', () => app.quit());
