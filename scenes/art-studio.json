@@ -1,0 +1,207 @@
+{
+ "extends": "office",
+ "title": "Art Studio",
+ "shirts": [
+  "#e76f51",
+  "#2a9d8f",
+  "#e9c46a",
+  "#7b6cf6",
+  "#f4a261",
+  "#ef476f"
+ ],
+ "background": {
+  "wall": "rgba(235,225,205,0.6)",
+  "floor": "rgba(205,175,140,0.9)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    0,
+    14
+   ],
+   "bottom": [
+    0,
+    15
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    0,
+    12
+   ]
+  }
+ },
+ "labels": {
+  "desk": [
+   "Desk",
+   "Thinking and planning"
+  ],
+  "copier": [
+   "Easel",
+   "Writing and editing files"
+  ],
+  "shelf": [
+   "Pottery shelf",
+   "Reading and searching code"
+  ],
+  "rack": [
+   "Paint pots",
+   "Running commands"
+  ],
+  "board": [
+   "Canvas wall",
+   "Web lookups"
+  ],
+  "meeting": [
+   "Craft table",
+   "Handing work to sub-agents"
+  ],
+  "rest": [
+   "Studio bench",
+   "Waiting for you"
+  ]
+ },
+ "itemPatch": {
+  "copier": {
+   "at": {
+    "station": "copier",
+    "dx": -8
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_37.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "shelf": {
+   "at": {
+    "station": "shelf",
+    "dx": -16
+   },
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_1.png",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_3.png",
+     "at": [
+      16,
+      0
+     ]
+    }
+   ]
+  },
+  "rack": {
+   "at": {
+    "station": "rack",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_20.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "board": {
+   "at": {
+    "station": "board",
+    "dx": -8
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_43.png",
+    "at": [
+     0,
+     -14
+    ]
+   }
+  },
+  "meeting": {
+   "at": {
+    "station": "meeting",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_24.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "coffee": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_21.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "furnitureAdd": [
+  {
+   "id": "art-1",
+   "at": {
+    "x": 0.158
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_44.png",
+    "at": [
+     -8,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     9,
+     16,
+     15
+    ]
+   }
+  },
+  {
+   "id": "art-2",
+   "at": {
+    "x": 0.76
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_46.png",
+    "at": [
+     -8,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     9,
+     16,
+     15
+    ]
+   }
+  },
+  {
+   "id": "pots",
+   "at": {
+    "fromRight": 44
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/7_Art_Singles_Shadowless/Art_Singles_Shadowless_9.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

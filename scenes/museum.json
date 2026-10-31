@@ -1,0 +1,219 @@
+{
+ "extends": "office",
+ "title": "Museum",
+ "shirts": [
+  "#6d597a",
+  "#b56576",
+  "#e56b6f",
+  "#355070",
+  "#eaac8b",
+  "#2a9d8f"
+ ],
+ "background": {
+  "wall": "rgba(200,185,160,0.6)",
+  "floor": "rgba(190,170,150,0.9)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    0,
+    6
+   ],
+   "bottom": [
+    0,
+    7
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    4,
+    6
+   ]
+  }
+ },
+ "labels": {
+  "desk": [
+   "Desk",
+   "Thinking and planning"
+  ],
+  "copier": [
+   "Ticket booth",
+   "Writing and editing files"
+  ],
+  "shelf": [
+   "Display case",
+   "Reading and searching code"
+  ],
+  "rack": [
+   "Exhibits",
+   "Running commands"
+  ],
+  "board": [
+   "Gallery wall",
+   "Web lookups"
+  ],
+  "meeting": [
+   "Guide desk",
+   "Handing work to sub-agents"
+  ],
+  "rest": [
+   "Benches",
+   "Waiting for you"
+  ]
+ },
+ "itemPatch": {
+  "copier": {
+   "at": {
+    "station": "copier",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_6.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "shelf": {
+   "at": {
+    "station": "shelf",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_186.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "rack": {
+   "at": {
+    "station": "rack",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_55.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "board": {
+   "at": {
+    "station": "board",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_122.png",
+    "at": [
+     0,
+     -14
+    ]
+   }
+  },
+  "meeting": {
+   "at": {
+    "station": "meeting",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_37.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "coffee": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_51.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "furnitureAdd": [
+  {
+   "id": "art-1",
+   "at": {
+    "x": 0.158
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_96.png",
+    "at": [
+     -8,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     6,
+     16,
+     15
+    ]
+   }
+  },
+  {
+   "id": "art-2",
+   "at": {
+    "x": 0.76
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_113.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     9,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "art-3",
+   "at": {
+    "x": 0.243
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_98.png",
+    "at": [
+     -8,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     6,
+     16,
+     15
+    ]
+   }
+  },
+  {
+   "id": "plant",
+   "at": {
+    "x": 0.31
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_195.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}
