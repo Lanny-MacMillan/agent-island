@@ -315,20 +315,20 @@ const FRAME_MS = { walking: 33, idle: 66, collapsed: 250 };
 let lastDraw = -Infinity;
 let wasWalking = true;
 
+// Between slow frames a timer sleeps instead of waking at 60Hz just to skip the draw.
+function nextFrame(ms) {
+  if (ms > 40) setTimeout(() => requestAnimationFrame(tick), ms - 20);
+  else requestAnimationFrame(tick);
+}
+
 function tick(t) {
   const collapsed = document.body.classList.contains('collapsed');
   const wait = collapsed ? FRAME_MS.collapsed : wasWalking ? FRAME_MS.walking : FRAME_MS.idle;
-  if (t - lastDraw < wait - 4) {
-    requestAnimationFrame(tick);
-    return;
-  }
+  if (t - lastDraw < wait - 4) return nextFrame(0);
   const frames = Math.min(4, (t - lastDraw) / 16.7); // keeps walking speed the same at any frame rate
   lastDraw = t;
   wasWalking = false;
-  if (collapsed) {
-    requestAnimationFrame(tick);
-    return;
-  }
+  if (collapsed) return nextFrame(FRAME_MS.collapsed);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (scene) {
     drawBackground(t);
@@ -349,7 +349,7 @@ function tick(t) {
     drawFurniture('front', t);
   }
   syncNames();
-  requestAnimationFrame(tick);
+  nextFrame(wasWalking ? FRAME_MS.walking : FRAME_MS.idle);
 }
 
 // The window ignores the mouse; it only catches clicks while the pointer is over the Menu button.
