@@ -9,6 +9,7 @@ const { hooksInstalled, installHooks, removeHooks } = require('./hooks');
 const { createAgentWatch } = require('./agents');
 const { DOCK_HEIGHT, pickDisplay, dockLayout } = require('./layout');
 const { parseSettings, serializeSettings } = require('./settings');
+const { registerAll } = require('./shortcuts');
 
 // Only scenes that load and validate are offered; a broken scene file is logged, not fatal.
 const sceneNames = listScenes().filter((name) => {
@@ -70,6 +71,7 @@ let collapsed = false;
 // killed), the worker is removed.
 const agentWatch = createAgentWatch();
 let tray = null;
+let shortcutsFailed = []; // shortcuts another app or macOS already owns
 
 // Used by both the menu-bar menu and the keyboard shortcut.
 function setScene(index) {
@@ -241,13 +243,16 @@ function createWindow() {
   }, Number(process.env.AGENT_ISLAND_PORT) || undefined); // the override lets tests run beside a real island
 
   // Manual spawning for testing without a live agent.
-  globalShortcut.register('CommandOrControl+Shift+=', () => win.webContents.send('npc:add'));
-  globalShortcut.register('CommandOrControl+Shift+-', () => win.webContents.send('npc:remove'));
-  globalShortcut.register('CommandOrControl+Shift+]', () => setScene((sceneIndex + 1) % sceneNames.length));
-  globalShortcut.register('CommandOrControl+Shift+M', () => tray && tray.popUp());
-  // The way back when the island is hidden and the menu-bar icon is off-screen.
-  globalShortcut.register('CommandOrControl+Shift+H', () => setCollapsed(!collapsed));
-  globalShortcut.register('CommandOrControl+Shift+Q', () => app.quit());
+  shortcutsFailed = registerAll((accel, fn) => globalShortcut.register(accel, fn), {
+    add: () => win.webContents.send('npc:add'),
+    remove: () => win.webContents.send('npc:remove'),
+    scene: () => setScene((sceneIndex + 1) % sceneNames.length),
+    menu: () => tray && tray.popUp(),
+    // The way back when the island is hidden and the menu-bar icon is off-screen.
+    collapse: () => setCollapsed(!collapsed),
+    quit: () => app.quit(),
+  });
+  if (shortcutsFailed.length) console.error(`[shortcuts] not available: ${shortcutsFailed.join(' ')}`);
 }
 
 app.whenReady().then(() => {
@@ -278,6 +283,13 @@ app.whenReady().then(() => {
     getLayout: () => layout,
     setLayout,
     getSceneName: () => sceneNames[sceneIndex],
+    getShortcutsFailed: () => shortcutsFailed,
+    loginItem: {
+      // Only meaningful for the installed app: in development it would register the bare Electron binary.
+      available: app.isPackaged,
+      get: () => app.getLoginItemSettings().openAtLogin,
+      set: (on) => app.setLoginItemSettings({ openAtLogin: on }),
+    },
     getWindow: () => mainWindow,
   });
   offerConnect();
