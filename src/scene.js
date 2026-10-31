@@ -4,9 +4,9 @@ const path = require('path');
 const SCENE_DIR = path.join(__dirname, '..', 'scenes');
 const NAME = /^[a-z0-9-]+$/;
 
-function readJson(name) {
+function readJson(name, dir) {
   if (!NAME.test(name)) throw new Error(`invalid scene name "${name}"`);
-  const file = path.join(SCENE_DIR, `${name}.json`);
+  const file = path.join(dir, `${name}.json`);
   if (!fs.existsSync(file)) throw new Error(`scene "${name}" not found`);
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
@@ -26,12 +26,12 @@ function recolor(furniture, map) {
 
 // A scene may `extends` another: its own keys replace the base's (shallow), `furnitureAdd`
 // appends to the base's furniture, and `recolor` swaps shape colors across the result.
-function resolve(name, chain = []) {
+function resolve(name, dir, chain = []) {
   if (chain.includes(name)) throw new Error(`scene "${name}" extends itself (${[...chain, name].join(' -> ')})`);
-  const raw = readJson(name);
+  const raw = readJson(name, dir);
   if (!raw.extends) return { ...raw, name };
 
-  const base = resolve(raw.extends, [...chain, name]);
+  const base = resolve(raw.extends, dir, [...chain, name]);
   const scene = { ...base, ...raw, name };
   scene.furniture = [...(raw.furniture || base.furniture), ...(raw.furnitureAdd || [])];
   // `itemPatch` swaps parts of one inherited item by id, e.g. { "shelf": { "sprite": {...} } }.
@@ -87,13 +87,14 @@ function validate(scene) {
   return scene;
 }
 
-function loadScene(name) {
-  return validate(resolve(name));
+// `dir` lets tests load scenes from a scratch folder; the app always uses the bundled ones.
+function loadScene(name, dir = SCENE_DIR) {
+  return validate(resolve(name, dir));
 }
 
-function listScenes() {
+function listScenes(dir = SCENE_DIR) {
   return fs
-    .readdirSync(SCENE_DIR)
+    .readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
     .map((f) => f.slice(0, -5))
     .sort();
