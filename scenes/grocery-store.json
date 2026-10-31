@@ -67,13 +67,22 @@
     "station": "copier",
     "dx": -16
    },
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/16_Grocery_Store_Singles_Shadowless/Grocery_Store_Singles_Shadowless_171.png",
-    "at": [
-     0,
-     0
-    ]
-   }
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/16_Grocery_Store_Singles_Shadowless/Grocery_Store_Singles_Shadowless_174.png",
+     "at": [
+      6,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/16_Grocery_Store_Singles_Shadowless/Grocery_Store_Singles_Shadowless_175.png",
+     "at": [
+      22,
+      0
+     ]
+    }
+   ]
   },
   "shelf": {
    "at": {
@@ -131,7 +140,7 @@
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/16_Grocery_Store_Singles_Shadowless/Grocery_Store_Singles_Shadowless_458.png",
     "at": [
-     -16,
+     -22,
      0
     ]
    }
@@ -139,45 +148,33 @@
  },
  "furnitureAdd": [
   {
-   "id": "banana",
+   "id": "sign-1",
    "at": {
     "x": 0.158
    },
    "shapes": [],
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/16_Grocery_Store_Singles_Shadowless/Grocery_Store_Singles_Shadowless_154.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/16_Grocery_Store_Singles_Shadowless/Grocery_Store_Singles_Shadowless_94.png",
     "at": [
      0,
      0
     ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
+    "top": 1
    }
   },
   {
-   "id": "open",
+   "id": "sign-3",
    "at": {
-    "x": 0.76
+    "x": 0.735
    },
    "shapes": [],
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/16_Grocery_Store_Singles_Shadowless/Grocery_Store_Singles_Shadowless_93.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/16_Grocery_Store_Singles_Shadowless/Grocery_Store_Singles_Shadowless_97.png",
     "at": [
      0,
      0
     ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
+    "top": 1
    }
   },
   {

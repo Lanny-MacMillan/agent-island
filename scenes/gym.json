@@ -65,7 +65,7 @@
   "copier": {
    "at": {
     "station": "copier",
-    "dx": -16
+    "dx": -12
    },
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_166.png",
@@ -140,7 +140,7 @@
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_111.png",
     "at": [
-     0,
+     -6,
      0
     ]
    }
@@ -148,30 +148,9 @@
  },
  "furnitureAdd": [
   {
-   "id": "mirror-1",
-   "at": {
-    "x": 0.158
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_131.png",
-    "at": [
-     0,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
-   }
-  },
-  {
    "id": "mirror-2",
    "at": {
-    "x": 0.76
+    "x": 0.722
    },
    "shapes": [],
    "sprite": {
@@ -180,13 +159,7 @@
      0,
      0
     ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
+    "top": -5
    }
   }
  ]

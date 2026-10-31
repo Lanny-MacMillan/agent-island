@@ -57,9 +57,9 @@
   },
   "rack": {
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_46.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_48.png",
     "at": [
-     -9,
+     -16,
      0
     ]
    }
@@ -78,6 +78,18 @@
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_105.png",
     "at": [
      -4,
+     0
+    ]
+   }
+  },
+  "coffee": {
+   "at": {
+    "fromRight": 34
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_10.png",
+    "at": [
+     0,
      0
     ]
    }
@@ -115,20 +127,6 @@
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_1.png",
     "top": 2
-   }
-  },
-  {
-   "id": "pumpkins",
-   "at": {
-    "fromRight": 40
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/11_Halloween_Singles_Shadowless/Halloween_Singles_Shadowless_10.png",
-    "at": [
-     0,
-     0
-    ]
    }
   }
  ],

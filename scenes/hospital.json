@@ -125,13 +125,34 @@
     "station": "meeting",
     "dx": -16
    },
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_220.png",
-    "at": [
-     0,
-     0
-    ]
-   }
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_220.png",
+     "at": [
+      0,
+      0
+     ],
+     "clip": [
+      0,
+      0,
+      16,
+      32
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_222.png",
+     "at": [
+      16,
+      0
+     ],
+     "clip": [
+      16,
+      0,
+      16,
+      32
+     ]
+    }
+   ]
   },
   "coffee": {
    "sprite": {
@@ -147,7 +168,7 @@
   {
    "id": "window-1",
    "at": {
-    "x": 0.158
+    "x": 0.0754
    },
    "shapes": [],
    "sprite": {
@@ -156,19 +177,13 @@
      0,
      0
     ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
+    "top": -5
    }
   },
   {
    "id": "window-2",
    "at": {
-    "x": 0.76
+    "x": 0.722
    },
    "shapes": [],
    "sprite": {
@@ -177,19 +192,13 @@
      0,
      0
     ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
+    "top": -5
    }
   },
   {
    "id": "plant",
    "at": {
-    "x": 0.31
+    "x": 0.19
    },
    "shapes": [],
    "sprite": {
