@@ -1,0 +1,91 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('http');
+const { spawn } = require('child_process');
+const { startBridge, resolveAgentPid } = require('../src/bridge');
+
+function post(port, body, headers = {}, urlPath = '/event', method = 'POST') {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, path: urlPath, method, headers }, (res) => {
+      res.resume();
+      res.on('end', () => resolve(res.statusCode));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
+// Starts the bridge on a free port and collects the events it reports.
+async function withBridge(fn) {
+  const events = [];
+  const server = startBridge((e) => events.push(e), 0);
+  await new Promise((r) => server.once('listening', r));
+  try {
+    await fn(server.address().port, events);
+  } finally {
+    server.close();
+  }
+}
+const until = async (cond) => {
+  for (let i = 0; i < 100 && !cond(); i++) await new Promise((r) => setTimeout(r, 20));
+};
+
+test('a hook event is accepted and reported', async () => {
+  await withBridge(async (port, events) => {
+    const status = await post(port, JSON.stringify({ session_id: 's1', hook_event_name: 'PreToolUse', tool_name: 'Bash' }));
+    assert.equal(status, 204);
+    await until(() => events.length);
+    assert.deepEqual(events[0], { id: 's1', event: 'PreToolUse', tool: 'Bash', pid: null });
+  });
+});
+
+test('malformed JSON is a 400 and reports nothing', async () => {
+  await withBridge(async (port, events) => {
+    assert.equal(await post(port, '{nope'), 400);
+    assert.equal(events.length, 0);
+  });
+});
+
+test('events missing a session or event name are ignored', async () => {
+  await withBridge(async (port, events) => {
+    assert.equal(await post(port, JSON.stringify({ hook_event_name: 'Stop' })), 204);
+    assert.equal(await post(port, JSON.stringify({ session_id: 's' })), 204);
+    await new Promise((r) => setTimeout(r, 100));
+    assert.equal(events.length, 0);
+  });
+});
+
+test('only POST /event is served', async () => {
+  await withBridge(async (port) => {
+    assert.equal(await post(port, '', {}, '/event', 'GET'), 404);
+    assert.equal(await post(port, '{}', {}, '/other'), 404);
+  });
+});
+
+test('a bad pid header is dropped, a real one comes through', async () => {
+  await withBridge(async (port, events) => {
+    await post(port, JSON.stringify({ session_id: 'a', hook_event_name: 'Stop' }), { 'X-Agent-Pid': 'abc' });
+    await post(port, JSON.stringify({ session_id: 'b', hook_event_name: 'Stop' }), { 'X-Agent-Pid': String(process.pid) });
+    await until(() => events.length === 2);
+    const byId = Object.fromEntries(events.map((e) => [e.id, e.pid]));
+    assert.equal(byId.a, null);
+    assert.equal(byId.b, process.pid);
+  });
+});
+
+test('the pid lookup walks up past a shell wrapper to the agent', async () => {
+  // `;` after sleep stops the shell from exec-ing into sleep, so the wrapper stays a real shell.
+  const shell = spawn('sh', ['-c', 'sleep 5; true'], { stdio: 'ignore' });
+  try {
+    await new Promise((r) => setTimeout(r, 200));
+    assert.equal(await resolveAgentPid(shell.pid), process.pid);
+  } finally {
+    shell.kill();
+  }
+});
+
+test('the pid lookup returns null for nonsense', async () => {
+  assert.equal(await resolveAgentPid(NaN), null);
+  assert.equal(await resolveAgentPid(1), null);
+  assert.equal(await resolveAgentPid(2 ** 30), null);
+});

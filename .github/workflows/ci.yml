@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      # The tests are plain Node and never start Electron, so skip its large binary download.
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  art-guard:
+    name: Art pack stays out of the repo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The LimeZu license forbids redistributing the art, so fail if any of it is ever committed.
+      - name: No art files tracked
+        run: |
+          if git ls-files | grep -E '^assets/|modern-interiors|\.aseprite$' ; then
+            echo "Licensed art is tracked in git; see docs/ASSETS.md" >&2
+            exit 1
+          fi

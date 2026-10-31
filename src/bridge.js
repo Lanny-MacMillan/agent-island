@@ -22,7 +22,7 @@ function resolveAgentPid(pid, hops = 4) {
 }
 
 // Starts a localhost-only server that agent hooks POST their event JSON to.
-function startBridge(onEvent) {
+function startBridge(onEvent, port = PORT) {
   const server = http.createServer((req, res) => {
     if (req.method !== 'POST' || req.url !== '/event') {
       res.writeHead(404).end();
@@ -50,8 +50,8 @@ function startBridge(onEvent) {
   });
 
   server.on('error', (err) => console.error(`[bridge] ${err.message}`));
-  server.listen(PORT, '127.0.0.1');
+  server.listen(port, '127.0.0.1');
   return server;
 }
 
-module.exports = { startBridge, PORT };
+module.exports = { startBridge, resolveAgentPid, PORT };

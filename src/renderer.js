@@ -154,21 +154,8 @@ function restX() {
 
 // Where an agent wants to be and whether that spot is a seat. Agents sharing a station are
 // ranked so they spread out instead of stacking on one pixel.
-// Seats and desks are sticky: an agent keeps its slot until it leaves that station (even while it
-// stands up to face you), and others take the lowest free slot, so two agents never share one.
-function claimSlot(n, field, count) {
-  const taken = new Set(npcs.filter((o) => o !== n && o.station === n.station && o[field] != null).map((o) => o[field]));
-  if (n[field] == null || n[field] >= count || taken.has(n[field])) {
-    n[field] = null;
-    for (let i = 0; i < count; i++) {
-      if (!taken.has(i)) {
-        n[field] = i;
-        break;
-      }
-    }
-  }
-  return n[field];
-}
+// Seats and desks are sticky; see slots.js.
+const claimSlot = (n, field, count) => Slots.claimSlot(npcs, n, field, count);
 
 function placement(n) {
   if (n.station !== scene.rest.station) n.seat = null;
