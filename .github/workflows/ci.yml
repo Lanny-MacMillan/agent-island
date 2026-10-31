@@ -27,6 +27,22 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
 
+  smoke:
+    name: Electron smoke test (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Unlike the unit tests this needs the Electron binary, so install normally.
+      - run: npm ci
+      # Launches the real app, drives it with hook events and checks desks, chairs, the process
+      # check and restore-after-restart. The art pack is absent here, so drawn shapes stand in.
+      - run: npm run test:smoke
+
   art-guard:
     name: Art pack stays out of the repo
     runs-on: ubuntu-latest
