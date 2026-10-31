@@ -88,6 +88,7 @@ function createWindow() {
   globalShortcut.register('CommandOrControl+Shift+=', () => win.webContents.send('npc:add'));
   globalShortcut.register('CommandOrControl+Shift+-', () => win.webContents.send('npc:remove'));
   globalShortcut.register('CommandOrControl+Shift+]', () => setScene((sceneIndex + 1) % sceneNames.length));
+  globalShortcut.register('CommandOrControl+Shift+M', () => tray && tray.popUp());
   globalShortcut.register('CommandOrControl+Shift+Q', () => app.quit());
 }
 

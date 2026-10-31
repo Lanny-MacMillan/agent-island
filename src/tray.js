@@ -68,11 +68,16 @@ function createTray(options) {
   const tray = new Tray(image);
   tray.setToolTip('Agent Island');
 
+  let menu;
   const rebuild = () => {
-    tray.setContextMenu(Menu.buildFromTemplate(buildTemplate({ ...options, rebuild })));
+    menu = Menu.buildFromTemplate(buildTemplate({ ...options, rebuild }));
+    tray.setContextMenu(menu);
   };
   rebuild();
-  return { rebuild };
+  // A crowded menu bar (especially behind the notch) can push the icon off-screen, so the menu
+  // can also be opened at the cursor.
+  const popUp = () => menu.popup();
+  return { rebuild, popUp };
 }
 
 module.exports = { createTray, buildTemplate, ICON };
