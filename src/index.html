@@ -5,10 +5,20 @@
     <style>
       html, body { margin: 0; background: transparent; overflow: hidden; }
       canvas { display: block; image-rendering: pixelated; }
+      /* The only clickable part of the island: it opens the same menu as the menu-bar icon. */
+      #menu-cta {
+        position: fixed; top: 10px; right: 14px; padding: 6px 12px;
+        font: 600 13px -apple-system, system-ui, sans-serif; color: #fff;
+        background: rgba(20, 22, 30, 0.55); border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px; cursor: pointer; opacity: 0.45; transition: opacity 0.15s;
+        user-select: none;
+      }
+      #menu-cta:hover { opacity: 1; background: rgba(20, 22, 30, 0.85); }
     </style>
   </head>
   <body>
     <canvas id="stage"></canvas>
+    <div id="menu-cta" title="Scenes, hide, about, quit (Cmd+Shift+M)">&#9881; Menu</div>
     <script src="artwork.js"></script>
     <script src="characters.js"></script>
     <script src="renderer.js"></script>

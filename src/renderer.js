@@ -301,6 +301,12 @@ function tick(t) {
   requestAnimationFrame(tick);
 }
 
+// The window ignores the mouse; it only catches clicks while the pointer is over the Menu button.
+const menuCta = document.getElementById('menu-cta');
+menuCta.addEventListener('mouseenter', () => window.island.setClickable(true));
+menuCta.addEventListener('mouseleave', () => window.island.setClickable(false));
+menuCta.addEventListener('click', () => window.island.openMenu());
+
 window.island.onAdd(() => addNpc());
 window.island.onRemove(() => removeNpc());
 window.island.onAgentEvent(onAgentEvent);

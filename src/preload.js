@@ -7,5 +7,7 @@ contextBridge.exposeInMainWorld('island', {
   getScene: () => ipcRenderer.invoke('scene:current'),
   getCharacterParts: () => ipcRenderer.invoke('assets:character-parts'),
   getArtBase: () => ipcRenderer.invoke('assets:art-base'),
+  setClickable: (on) => ipcRenderer.send('window:clickable', on),
+  openMenu: () => ipcRenderer.send('menu:open'),
   onScene: (cb) => ipcRenderer.on('scene:set', (_e, scene) => cb(scene)),
 });

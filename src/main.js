@@ -96,6 +96,10 @@ app.whenReady().then(() => {
   restoreScene();
   ipcMain.handle('scene:current', () => loadScene(sceneNames[sceneIndex]));
   ipcMain.handle('assets:character-parts', () => characterParts());
+  ipcMain.on('window:clickable', (_e, on) => {
+    if (mainWindow) mainWindow.setIgnoreMouseEvents(!on, { forward: true });
+  });
+  ipcMain.on('menu:open', () => tray && tray.popUp());
   ipcMain.handle('assets:art-base', () => artBase());
   // Menu-bar app: no Dock icon, the tray menu is the way to change scene or quit.
   if (process.platform === 'darwin') app.dock.hide();
