@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('island', {
   onAdd: (cb) => ipcRenderer.on('npc:add', cb),
+  onCollapsed: (cb) => ipcRenderer.on('island:collapsed', (_e, on) => cb(on)),
+  showIsland: () => ipcRenderer.send('island:show'),
   onRemove: (cb) => ipcRenderer.on('npc:remove', cb),
   onAgentEvent: (cb) => ipcRenderer.on('agent:event', (_e, evt) => cb(evt)),
   getScene: () => ipcRenderer.invoke('scene:current'),

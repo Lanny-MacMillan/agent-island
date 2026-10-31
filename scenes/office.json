@@ -63,7 +63,9 @@
    45,
    77
   ],
-  "sitDrop": 8
+  "sitDrop": 8,
+  "fill": true,
+  "reserve": 30
  },
  "labels": {
   "desk": ["Desk", "Thinking and planning"],
@@ -136,13 +138,10 @@
      ]
     }
    ],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/13_Conference_Hall_Singles_Shadowless/Conference_Hall_Singles_Shadowless_30.png",
-    "at": [
-     17,
-     0
-    ]
-   }
+   "sprite": [
+    { "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/5_Classroom_and_Library_Singles_Shadowless/Classroom_and_Library_Singles_Shadowless_6.png", "at": [17, 4] },
+    { "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/13_Conference_Hall_Singles_Shadowless/Conference_Hall_Singles_Shadowless_29.png", "at": [17, -1], "clip": [0, 0, 16, 17] }
+   ]
   },
   {
    "id": "copier",
@@ -767,6 +766,7 @@
   },
   {
    "id": "couch-back",
+   "fill": "seats",
    "layer": "back",
    "at": {
     "station": "rest",
@@ -809,6 +809,7 @@
   },
   {
    "id": "couch-front",
+   "fill": "seats",
    "layer": "front",
    "at": {
     "station": "rest",

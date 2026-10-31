@@ -1,4 +1,4 @@
-const { Tray, Menu, nativeImage, dialog, shell, app } = require('electron');
+const { Tray, Menu, nativeImage, dialog, shell, app, screen } = require('electron');
 const path = require('path');
 const { loadScene } = require('./scene');
 
@@ -44,10 +44,25 @@ function showGuide(sceneName) {
   });
 }
 
+// One radio item per connected monitor. Electron gives no friendly names on every platform, so
+// each is described by its size and position (left of / right of the primary).
+function displayItems(getLayout, setLayout) {
+  const displays = screen.getAllDisplays();
+  const primary = screen.getPrimaryDisplay();
+  const chosen = displays.find((d) => d.id === getLayout().display) || primary;
+  return displays
+    .slice()
+    .sort((a, b) => a.bounds.x - b.bounds.x)
+    .map((d, i) => ({
+      label: `${d.label || `Display ${i + 1}`} · ${d.size.width}×${d.size.height}${d.id === primary.id ? ' (main)' : ''}`,
+      type: 'radio',
+      checked: d.id === chosen.id,
+      click: () => setLayout({ display: d.id }),
+    }));
+}
+
 // The menu as plain data so it can be rebuilt whenever the scene or visibility changes.
-function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabels, getSceneName, getWindow, rebuild }) {
-  const win = getWindow();
-  const visible = Boolean(win && win.isVisible());
+function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabels, getSceneName, getLayout, setLayout, isCollapsed, setCollapsed, hooksInstalled, connectClaude, disconnectClaude, getWindow, rebuild }) {
   return [
     { label: 'Agent Island', enabled: false },
     { type: 'separator' },
@@ -60,17 +75,32 @@ function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabe
         click: () => setScene(i),
       })),
     },
+    {
+      label: 'Size',
+      submenu: [['large', 'Large'], ['medium', 'Medium'], ['small', 'Small']].map(([size, label]) => ({
+        label,
+        type: 'radio',
+        checked: getLayout().size === size,
+        click: () => setLayout({ size }),
+      })),
+    },
+    { label: 'Display', submenu: displayItems(getLayout, setLayout) },
+    {
+      label: 'Stay on Top of Windows',
+      type: 'checkbox',
+      checked: getLayout().onTop,
+      click: (item) => setLayout({ onTop: item.checked }),
+    },
     { label: 'Show Station Labels', type: 'checkbox', checked: getLabels(), click: (item) => setLabels(item.checked) },
     { label: 'Station Guide…', click: () => showGuide(getSceneName()) },
     {
-      label: visible ? 'Hide Island' : 'Show Island',
-      click: () => {
-        if (visible) win.hide();
-        else win.showInactive();
-        rebuild();
-      },
+      label: (isCollapsed() ? 'Show Island' : 'Collapse Island') + '  (⇧⌘H)',
+      click: () => setCollapsed(!isCollapsed()),
     },
     { type: 'separator' },
+    hooksInstalled()
+      ? { label: 'Disconnect Claude Code', click: disconnectClaude }
+      : { label: 'Connect to Claude Code…', click: connectClaude },
     { label: 'About Agent Island…', click: showAbout },
     { label: 'Quit Agent Island', click: () => app.quit() },
   ];

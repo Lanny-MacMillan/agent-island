@@ -8,8 +8,26 @@ canvas.height = Math.floor(window.innerHeight / SCALE);
 canvas.style.width = `${canvas.width * SCALE}px`;
 canvas.style.height = `${canvas.height * SCALE}px`;
 
-const W = canvas.width;
-const FLOOR_Y = canvas.height - 6;
+let W = canvas.width;
+let FLOOR_Y = canvas.height - 6;
+
+// The window can be shrunk (page zoom), which changes how many art pixels fit across it.
+window.addEventListener('resize', () => {
+  if (document.body.classList.contains('collapsed')) return; // the pill window is tiny on purpose
+  const width = Math.floor(window.innerWidth / SCALE);
+  const height = Math.floor(window.innerHeight / SCALE);
+  if (width === canvas.width && height === canvas.height) return;
+  canvas.width = width;
+  canvas.height = height;
+  canvas.style.width = `${width * SCALE}px`;
+  canvas.style.height = `${height * SCALE}px`;
+  W = width;
+  FLOOR_Y = height - 6;
+  if (scene) {
+    stars = buildStars(scene.background.stars || 0);
+    renderLabels();
+  }
+});
 
 // Everything about how the office looks and where work happens comes from the active scene.
 let scene = null;
@@ -84,8 +102,19 @@ function removeNpc(sessionId) {
   }
 }
 
-function onAgentEvent({ id, event, tool }) {
-  if (!scene) return;
+// The worker shown at launch so the island isn't empty; real agents replace it.
+let placeholder = null;
+
+// Events that arrive while the scene is still loading (restored agents) are replayed afterwards.
+const earlyEvents = [];
+
+function onAgentEvent(evt) {
+  if (!scene) return void earlyEvents.push(evt);
+  const { id, event, tool } = evt;
+  if (placeholder) {
+    removeNpc(placeholder.sessionId);
+    placeholder = null;
+  }
   if (event === 'SessionEnd') return removeNpc(id);
   const npc = npcs.find((n) => n.sessionId === id) || addNpc(id);
   // Claude is asking for something: stay put, turn to face the user.
@@ -107,13 +136,42 @@ function onAgentEvent({ id, event, tool }) {
   }
 }
 
+// Seat offsets for the rest area. A scene with `rest.fill` gets more chairs, one per 32px, for as
+// much room as the strip has left (minus `rest.reserve` px at the right edge for furniture).
+function restSeats() {
+  const base = scene.rest.seats;
+  if (!scene.rest.fill) return base;
+  const step = 32;
+  const seats = [...base];
+  const limit = W - (scene.rest.reserve || 0);
+  while (restX() + seats[seats.length - 1] + step + 19 <= limit) seats.push(seats[seats.length - 1] + step);
+  return seats;
+}
+
 function restX() {
   return scene.stations[scene.rest.station] * W + scene.rest.dx;
 }
 
 // Where an agent wants to be and whether that spot is a seat. Agents sharing a station are
 // ranked so they spread out instead of stacking on one pixel.
+// Seats are sticky: an agent keeps its chair until it leaves the couch (even while it stands up to
+// face you), and others take the lowest free chair, so two agents never share one.
+function claimSeat(n, count) {
+  const taken = new Set(npcs.filter((o) => o !== n && o.station === n.station && o.seat != null).map((o) => o.seat));
+  if (n.seat == null || n.seat >= count || taken.has(n.seat)) {
+    n.seat = null;
+    for (let i = 0; i < count; i++) {
+      if (!taken.has(i)) {
+        n.seat = i;
+        break;
+      }
+    }
+  }
+  return n.seat;
+}
+
 function placement(n) {
+  if (n.station !== scene.rest.station) n.seat = null;
   if (n.attention) return { x: n.x, seated: false };
   const mates = npcs.filter((o) => o.station === n.station && !o.attention);
   const rank = mates.indexOf(n);
@@ -123,10 +181,12 @@ function placement(n) {
     return { x: scene.desks[rank % scene.desks.length] * W + 6 - lap * 17, seated: false };
   }
   if (n.station === scene.rest.station) {
-    const seats = scene.rest.seats;
-    if (rank < seats.length) return { x: restX() + seats[rank], seated: true };
+    const seats = restSeats();
+    const seat = claimSeat(n, seats.length);
+    if (seat != null) return { x: restX() + seats[seat], seated: true };
     // More agents than seats: the rest stand beside the couch.
-    return { x: restX() - 8 - (rank - seats.length) * 8, seated: false };
+    const standing = npcs.filter((o) => o.station === n.station && o.seat == null);
+    return { x: restX() - 8 - standing.indexOf(n) * 8, seated: false };
   }
   // `stand` shifts where agents stand relative to a station so they don't hide small furniture.
   const stand = (scene.stand && scene.stand[n.station]) || 0;
@@ -164,7 +224,12 @@ function drawShapes(shapes, ox, t) {
 // the image, which lets one sprite be split into a layer behind agents and one in front. Items
 // fall back to their drawn shapes until every sprite has loaded, or when no art is installed.
 function drawItem(item, ox, t) {
-  const sprites = item.sprite ? [].concat(item.sprite) : [];
+  let sprites = item.sprite ? [].concat(item.sprite) : [];
+  // `fill: "seats"` repeats the sprite row (cycling its images) to cover every chair.
+  if (item.fill === 'seats' && sprites.length) {
+    const [x0, y0] = sprites[0].at || [0, 0];
+    sprites = restSeats().map((_, i) => ({ ...sprites[i % sprites.length], at: [x0 + i * 32, y0] }));
+  }
   const images = sprites.map((s) => Artwork.get(s.img));
   if (!sprites.length || images.some((img) => !img)) return drawShapes(item.shapes, ox, t);
 
@@ -331,6 +396,14 @@ menuCta.addEventListener('click', () => window.island.openMenu());
 
 window.island.onAdd(() => addNpc());
 window.island.onRemove(() => removeNpc());
+window.island.onCollapsed((on) => document.body.classList.toggle('collapsed', on));
+const showCta = document.getElementById('show-cta');
+showCta.addEventListener('mouseenter', () => window.island.setClickable(true));
+showCta.addEventListener('mouseleave', () => window.island.setClickable(false));
+showCta.addEventListener('click', () => {
+  window.island.setClickable(false);
+  window.island.showIsland();
+});
 window.island.onAgentEvent(onAgentEvent);
 window.island.onScene(applyScene);
 window.island.onLabels((on) => {
@@ -341,6 +414,7 @@ window.island.onLabels((on) => {
 Promise.all([window.island.getScene(), window.island.getLabels(), Characters.init(), Artwork.init()]).then(([initial, labels]) => {
   labelsOn = labels;
   applyScene(initial);
-  addNpc();
+  placeholder = addNpc('placeholder');
+  earlyEvents.splice(0).forEach(onAgentEvent);
 });
 requestAnimationFrame(tick);

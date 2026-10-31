@@ -39,7 +39,7 @@ async function snap(name) {
   ipcMain.handle('assets:art-base', () => artBase());
 
   const win = new BrowserWindow({
-    width: 1512,
+    width: Number(process.env.SNAP_WIDTH) || 1512,
     height: 170,
     show: false,
     frame: false,

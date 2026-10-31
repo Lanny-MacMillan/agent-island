@@ -21,6 +21,15 @@
         border-radius: 999px; cursor: pointer; opacity: 0.45; transition: opacity 0.15s;
         user-select: none;
       }
+      #show-cta {
+        display: none; position: fixed; inset: 0; align-items: center; justify-content: center;
+        font: 600 13px -apple-system, system-ui, sans-serif; color: #fff;
+        background: rgba(20, 22, 30, 0.85); border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px; cursor: pointer; user-select: none;
+      }
+      #show-cta:hover { background: rgba(40, 44, 60, 0.95); }
+      body.collapsed canvas, body.collapsed #labels, body.collapsed #menu-cta { display: none; }
+      body.collapsed #show-cta { display: flex; }
       #menu-cta:hover { opacity: 1; background: rgba(20, 22, 30, 0.85); }
     </style>
   </head>
@@ -28,6 +37,7 @@
     <canvas id="stage"></canvas>
     <div id="labels"></div>
     <div id="menu-cta" title="Scenes, hide, about, quit (Cmd+Shift+M)">&#9881; Menu</div>
+    <div id="show-cta" title="Bring the island back (Cmd+Shift+H)">&#9650; Show Island &nbsp;&#8984;&#8679;H</div>
     <script src="artwork.js"></script>
     <script src="characters.js"></script>
     <script src="renderer.js"></script>
