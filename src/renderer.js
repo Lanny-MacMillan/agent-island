@@ -283,7 +283,26 @@ function drawNpc(n, t, walking, seated) {
   }
 }
 
+// Redraw only as fast as the scene needs: full rate while someone walks, a slow idle rate otherwise,
+// and almost nothing while collapsed. An always-on app has to be quiet on the CPU and battery.
+const FRAME_MS = { walking: 33, idle: 66, collapsed: 250 };
+let lastDraw = -Infinity;
+let wasWalking = true;
+
 function tick(t) {
+  const collapsed = document.body.classList.contains('collapsed');
+  const wait = collapsed ? FRAME_MS.collapsed : wasWalking ? FRAME_MS.walking : FRAME_MS.idle;
+  if (t - lastDraw < wait - 4) {
+    requestAnimationFrame(tick);
+    return;
+  }
+  const frames = Math.min(4, (t - lastDraw) / 16.7); // keeps walking speed the same at any frame rate
+  lastDraw = t;
+  wasWalking = false;
+  if (collapsed) {
+    requestAnimationFrame(tick);
+    return;
+  }
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (scene) {
     drawBackground(t);
@@ -294,8 +313,9 @@ function tick(t) {
       const dx = spot.x - n.x;
       const walking = Math.abs(dx) > 1;
       if (walking) {
+        wasWalking = true;
         n.dir = dx > 0 ? 1 : -1;
-        n.x += Math.sign(dx) * Math.min(0.9, Math.abs(dx));
+        n.x += Math.sign(dx) * Math.min(0.9 * (Number.isFinite(frames) ? frames : 1), Math.abs(dx));
       }
       drawNpc(n, t, walking, spot.seated);
     }
