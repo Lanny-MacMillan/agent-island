@@ -1,19 +1,209 @@
 {
  "extends": "office",
  "title": "Space Station",
- "shirts": ["#ff9f1c", "#2ec4b6", "#e71d36", "#cbf3f0", "#9b5de5", "#fee440"],
+ "shirts": [
+  "#ff9f1c",
+  "#2ec4b6",
+  "#e71d36",
+  "#cbf3f0",
+  "#9b5de5",
+  "#fee440"
+ ],
  "background": {
   "wall": "rgba(8, 10, 30, 0.72)",
   "floor": "rgba(40, 46, 70, 0.95)",
   "stars": 40
  },
- "recolor": {
-  "#8a5a34": "#6c7a96",
-  "#6b4226": "#4b5873",
-  "#4a2e18": "#33405a",
-  "#7b4b2a": "#58698a",
-  "#7a3b4a": "#1f6f78",
-  "#a24d63": "#2a9aa5",
-  "#8c3f54": "#238089"
- }
+ "labels": {
+  "desk": [
+   "Console",
+   "Thinking and planning"
+  ],
+  "copier": [
+   "Fabricator",
+   "Writing and editing files"
+  ],
+  "shelf": [
+   "Data vault",
+   "Reading and searching code"
+  ],
+  "rack": [
+   "Server core",
+   "Running commands"
+  ],
+  "board": [
+   "Star map",
+   "Web lookups"
+  ],
+  "meeting": [
+   "Command table",
+   "Handing work to sub-agents"
+  ],
+  "rest": [
+   "Crew lounge",
+   "Waiting for you"
+  ]
+ },
+ "itemPatch": {
+  "copier": {
+   "at": {
+    "station": "copier",
+    "dx": -8
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_239.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "shelf": {
+   "at": {
+    "station": "shelf",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_59.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "rack": {
+   "at": {
+    "station": "rack",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_264.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "board": {
+   "at": {
+    "station": "board",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_266.png",
+    "at": [
+     0,
+     -12
+    ]
+   }
+  },
+  "meeting": {
+   "at": {
+    "station": "meeting",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_221.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "coffee": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_106.png",
+    "at": [
+     -18,
+     0
+    ]
+   }
+  }
+ },
+ "furnitureAdd": [
+  {
+   "id": "porthole-1",
+   "at": {
+    "x": 0.155
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_168.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "porthole-2",
+   "at": {
+    "x": 0.76
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_168.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "porthole-3",
+   "at": {
+    "fromRight": 16
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_168.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "screen-wall",
+   "at": {
+    "x": 0.27
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_270.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  }
+ ]
 }
