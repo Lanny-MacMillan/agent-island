@@ -32,8 +32,20 @@ function showAbout() {
     });
 }
 
+function showGuide(sceneName) {
+  const scene = loadScene(sceneName);
+  const lines = Object.values(scene.labels || {}).map(([title, what]) => `${title}: ${what}`);
+  dialog.showMessageBox({
+    type: 'info',
+    title: 'Station Guide',
+    message: `${scene.title || sceneName}: where agents go`,
+    detail: lines.length ? lines.join('\n') : 'This scene has no station labels.',
+    buttons: ['OK'],
+  });
+}
+
 // The menu as plain data so it can be rebuilt whenever the scene or visibility changes.
-function buildTemplate({ sceneNames, getSceneIndex, setScene, getWindow, rebuild }) {
+function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabels, getSceneName, getWindow, rebuild }) {
   const win = getWindow();
   const visible = Boolean(win && win.isVisible());
   return [
@@ -48,6 +60,8 @@ function buildTemplate({ sceneNames, getSceneIndex, setScene, getWindow, rebuild
         click: () => setScene(i),
       })),
     },
+    { label: 'Show Station Labels', type: 'checkbox', checked: getLabels(), click: (item) => setLabels(item.checked) },
+    { label: 'Station Guide…', click: () => showGuide(getSceneName()) },
     {
       label: visible ? 'Hide Island' : 'Show Island',
       click: () => {

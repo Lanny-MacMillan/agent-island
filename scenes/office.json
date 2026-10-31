@@ -65,6 +65,15 @@
   ],
   "sitDrop": 8
  },
+ "labels": {
+  "desk": ["Desk", "Thinking and planning"],
+  "copier": ["Copier", "Writing and editing files"],
+  "shelf": ["Library", "Reading and searching code"],
+  "rack": ["Server rack", "Running commands"],
+  "board": ["Whiteboard", "Web lookups"],
+  "meeting": ["Meeting table", "Handing work to sub-agents"],
+  "rest": ["Lounge", "Waiting for you"]
+ },
  "furniture": [
   {
    "id": "desk",

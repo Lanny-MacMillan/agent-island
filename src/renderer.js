@@ -18,8 +18,30 @@ let stars = [];
 const npcs = [];
 let nextId = 0;
 
+let labelsOn = true;
+
+// Name plates for the stations. Positions are scene data (station fractions), drawn as crisp DOM text.
+function renderLabels() {
+  const box = document.getElementById('labels');
+  box.replaceChildren();
+  if (!labelsOn || !scene.labels) return;
+  const add = (text, canvasX) => {
+    const el = document.createElement('div');
+    el.className = 'label';
+    el.textContent = text;
+    el.style.left = `${Math.round(canvasX * SCALE)}px`;
+    box.append(el);
+  };
+  for (const [key, [title]] of Object.entries(scene.labels)) {
+    if (key === 'desk') scene.desks.forEach((d) => add(title, d * W + 25));
+    else if (key === scene.rest.station) add(title, restX() + scene.rest.seats[Math.floor(scene.rest.seats.length / 2)] + 8);
+    else add(title, scene.stations[key] * W + 4);
+  }
+}
+
 function applyScene(next) {
   scene = next;
+  renderLabels();
   Characters.configure(scene.characters);
   stars = buildStars(scene.background.stars || 0);
 }
@@ -311,8 +333,13 @@ window.island.onAdd(() => addNpc());
 window.island.onRemove(() => removeNpc());
 window.island.onAgentEvent(onAgentEvent);
 window.island.onScene(applyScene);
+window.island.onLabels((on) => {
+  labelsOn = on;
+  renderLabels();
+});
 
-Promise.all([window.island.getScene(), Characters.init(), Artwork.init()]).then(([initial]) => {
+Promise.all([window.island.getScene(), window.island.getLabels(), Characters.init(), Artwork.init()]).then(([initial, labels]) => {
+  labelsOn = labels;
   applyScene(initial);
   addNpc();
 });

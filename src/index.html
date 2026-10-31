@@ -6,6 +6,14 @@
       html, body { margin: 0; background: transparent; overflow: hidden; }
       canvas { display: block; image-rendering: pixelated; }
       /* The only clickable part of the island: it opens the same menu as the menu-bar icon. */
+      /* Station name plates along the floor edge, centered on each station by the renderer. */
+      #labels { position: fixed; left: 0; right: 0; bottom: 0; height: 0; pointer-events: none; }
+      .label {
+        position: absolute; bottom: 2px; transform: translateX(-50%); padding: 1px 7px;
+        font: 700 10px -apple-system, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase;
+        white-space: nowrap; color: #fff; background: rgba(20, 22, 30, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 4px;
+      }
       #menu-cta {
         position: fixed; top: 10px; right: 14px; padding: 6px 12px;
         font: 600 13px -apple-system, system-ui, sans-serif; color: #fff;
@@ -18,6 +26,7 @@
   </head>
   <body>
     <canvas id="stage"></canvas>
+    <div id="labels"></div>
     <div id="menu-cta" title="Scenes, hide, about, quit (Cmd+Shift+M)">&#9881; Menu</div>
     <script src="artwork.js"></script>
     <script src="characters.js"></script>

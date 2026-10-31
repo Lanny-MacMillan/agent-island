@@ -65,6 +65,12 @@ function validate(scene) {
   if (scene.emotes && (typeof scene.emotes.img !== 'string' || typeof scene.emotes.kinds !== 'object')) {
     fail('emotes needs an img path and a kinds map');
   }
+  for (const [key, label] of Object.entries(scene.labels || {})) {
+    if (key !== 'desk' && !(key in scene.stations)) fail(`label for unknown station "${key}"`);
+    if (!Array.isArray(label) || label.length !== 2 || label.some((t) => typeof t !== 'string')) {
+      fail(`label "${key}" must be [title, what happens here]`);
+    }
+  }
   if (!Array.isArray(scene.furniture)) fail('furniture must be an array');
   scene.furniture.forEach((item, i) => {
     if (!item.at || !Array.isArray(item.shapes)) fail(`furniture[${i}] needs "at" and "shapes"`);

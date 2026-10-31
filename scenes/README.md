@@ -80,3 +80,9 @@ re-skin a station without repeating the whole furniture list.
 
 `characters` styles the agents: `{ "accessoryStyles": ["09_Zombie", ...], "accessoryChance": 0.9 }`
 picks which accessories from the character parts agents wear and how often (see `halloween.json`).
+
+## Station labels
+
+`labels` maps a station name (or `"desk"`) to `[title, what happens here]`. The title is drawn as a name
+plate at the floor edge under that station; both parts appear in the tray's Station Guide. The user can
+turn the plates off from the menu. Labels are optional per scene.

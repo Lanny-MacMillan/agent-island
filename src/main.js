@@ -21,20 +21,23 @@ let sceneIndex = Math.max(sceneNames.indexOf('office'), 0);
 // The chosen scene is remembered between launches in the app's user-data folder.
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 
-function restoreScene() {
+let showLabels = true;
+
+function restoreSettings() {
   try {
-    const saved = sceneNames.indexOf(JSON.parse(fs.readFileSync(settingsFile(), 'utf8')).scene);
-    if (saved >= 0) sceneIndex = saved;
+    const saved = JSON.parse(fs.readFileSync(settingsFile(), 'utf8'));
+    if (sceneNames.indexOf(saved.scene) >= 0) sceneIndex = sceneNames.indexOf(saved.scene);
+    if (typeof saved.labels === 'boolean') showLabels = saved.labels;
   } catch {
-    // First launch, or an unreadable settings file: keep the default scene.
+    // First launch, or an unreadable settings file: keep the defaults.
   }
 }
 
-function rememberScene() {
+function rememberSettings() {
   try {
-    fs.writeFileSync(settingsFile(), JSON.stringify({ scene: sceneNames[sceneIndex] }));
+    fs.writeFileSync(settingsFile(), JSON.stringify({ scene: sceneNames[sceneIndex], labels: showLabels }));
   } catch (err) {
-    console.error(`[scene] could not save choice: ${err.message}`);
+    console.error(`[settings] could not save: ${err.message}`);
   }
 }
 
@@ -47,8 +50,15 @@ let tray = null;
 // Used by both the menu-bar menu and the keyboard shortcut.
 function setScene(index) {
   sceneIndex = index;
-  rememberScene();
+  rememberSettings();
   mainWindow.webContents.send('scene:set', loadScene(sceneNames[sceneIndex]));
+  if (tray) tray.rebuild();
+}
+
+function setLabels(on) {
+  showLabels = on;
+  rememberSettings();
+  mainWindow.webContents.send('labels:set', showLabels);
   if (tray) tray.rebuild();
 }
 
@@ -93,9 +103,10 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  restoreScene();
+  restoreSettings();
   ipcMain.handle('scene:current', () => loadScene(sceneNames[sceneIndex]));
   ipcMain.handle('assets:character-parts', () => characterParts());
+  ipcMain.handle('labels:current', () => showLabels);
   ipcMain.on('window:clickable', (_e, on) => {
     if (mainWindow) mainWindow.setIgnoreMouseEvents(!on, { forward: true });
   });
@@ -108,6 +119,9 @@ app.whenReady().then(() => {
     sceneNames,
     getSceneIndex: () => sceneIndex,
     setScene,
+    getLabels: () => showLabels,
+    setLabels,
+    getSceneName: () => sceneNames[sceneIndex],
     getWindow: () => mainWindow,
   });
 });

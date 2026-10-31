@@ -33,6 +33,8 @@ async function snap(name) {
   ipcMain.handle('scene:current', () => scene);
   ipcMain.removeHandler('assets:character-parts');
   ipcMain.handle('assets:character-parts', () => characterParts());
+  ipcMain.removeHandler('labels:current');
+  ipcMain.handle('labels:current', () => true);
   ipcMain.removeHandler('assets:art-base');
   ipcMain.handle('assets:art-base', () => artBase());
 

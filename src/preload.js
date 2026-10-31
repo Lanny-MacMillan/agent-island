@@ -9,5 +9,7 @@ contextBridge.exposeInMainWorld('island', {
   getArtBase: () => ipcRenderer.invoke('assets:art-base'),
   setClickable: (on) => ipcRenderer.send('window:clickable', on),
   openMenu: () => ipcRenderer.send('menu:open'),
+  getLabels: () => ipcRenderer.invoke('labels:current'),
+  onLabels: (cb) => ipcRenderer.on('labels:set', (_e, on) => cb(on)),
   onScene: (cb) => ipcRenderer.on('scene:set', (_e, scene) => cb(scene)),
 });
