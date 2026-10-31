@@ -34,13 +34,13 @@ async function snap(name) {
   ipcMain.removeHandler('assets:character-parts');
   ipcMain.handle('assets:character-parts', () => characterParts());
   ipcMain.removeHandler('labels:current');
-  ipcMain.handle('labels:current', () => true);
+  ipcMain.handle('labels:current', () => false);
   ipcMain.removeHandler('assets:art-base');
   ipcMain.handle('assets:art-base', () => artBase());
 
   const win = new BrowserWindow({
-    width: 1728,
-    height: 162,
+    width: 1512,
+    height: 170,
     show: false,
     frame: false,
     useContentSize: true,
