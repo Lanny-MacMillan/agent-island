@@ -6,7 +6,7 @@ const { startBridge, resolveAgentPid } = require('../src/bridge');
 
 function post(port, body, headers = {}, urlPath = '/event', method = 'POST') {
   return new Promise((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port, path: urlPath, method, headers }, (res) => {
+    const req = http.request({ host: '127.0.0.1', port, path: urlPath, method, headers: { 'Content-Type': 'application/json', ...headers } }, (res) => {
       res.resume();
       res.on('end', () => resolve(res.statusCode));
     });
@@ -88,4 +88,24 @@ test('the pid lookup returns null for nonsense', async () => {
   assert.equal(await resolveAgentPid(NaN), null);
   assert.equal(await resolveAgentPid(1), null);
   assert.equal(await resolveAgentPid(2 ** 30), null);
+});
+
+test('a web page cannot post events: Origin, wrong content type and foreign Host are refused', async () => {
+  await withBridge(async (port, events) => {
+    const body = JSON.stringify({ session_id: 'evil', hook_event_name: 'PreToolUse' });
+    assert.equal(await post(port, body, { Origin: 'https://example.com' }), 403);
+    assert.equal(await post(port, body, { 'Content-Type': 'text/plain' }), 415);
+    assert.equal(await post(port, body, { Host: 'attacker.test' }), 403);
+    await new Promise((r) => setTimeout(r, 100));
+    assert.equal(events.length, 0);
+  });
+});
+
+test('oversized or non-string fields are dropped', async () => {
+  await withBridge(async (port, events) => {
+    await post(port, JSON.stringify({ session_id: 'x'.repeat(500), hook_event_name: 'Stop' }));
+    await post(port, JSON.stringify({ session_id: { a: 1 }, hook_event_name: 'Stop' }));
+    await new Promise((r) => setTimeout(r, 100));
+    assert.equal(events.length, 0);
+  });
 });
