@@ -37,7 +37,7 @@
    "Thinking and planning"
   ],
   "copier": [
-   "Ticket booth",
+   "Ticket kiosk",
    "Writing and editing files"
   ],
   "shelf": [
@@ -68,7 +68,7 @@
     "dx": -16
    },
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_6.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_25.png",
     "at": [
      0,
      0
