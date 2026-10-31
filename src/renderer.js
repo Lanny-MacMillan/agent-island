@@ -110,80 +110,19 @@ const earlyEvents = [];
 
 function onAgentEvent(evt) {
   if (!scene) return void earlyEvents.push(evt);
-  const { id, event, tool } = evt;
+  const { id, event } = evt;
   if (placeholder) {
     removeNpc(placeholder.sessionId);
     placeholder = null;
   }
   if (event === 'SessionEnd') return removeNpc(id);
   const npc = npcs.find((n) => n.sessionId === id) || addNpc(id);
-  // Claude is asking for something: stay put, turn to face the user.
-  if (event === 'Notification') {
-    npc.attention = true;
-    return;
-  }
-  npc.attention = false;
-  npc.emote = null;
-  if (event === 'PreToolUse') {
-    npc.station = scene.toolStations[tool] || 'desk';
-    npc.emote = (scene.toolEmotes && scene.toolEmotes[tool]) || 'think';
-  } else if (event === 'UserPromptSubmit') {
-    npc.station = 'desk';
-    npc.emote = 'think';
-  } else {
-    npc.station = 'rest'; // SessionStart, Stop: done and waiting for the next prompt
-    npc.restSince = Date.now();
-  }
+  Behavior.applyAgentEvent(npc, evt, scene);
 }
 
-// Seat offsets for the rest area. A scene with `rest.fill` gets more chairs, one per 32px, for as
-// much room as the strip has left (minus `rest.reserve` px at the right edge for furniture).
-function restSeats() {
-  const base = scene.rest.seats;
-  if (!scene.rest.fill) return base;
-  const step = 32;
-  const seats = [...base];
-  const limit = W - (scene.rest.reserve || 0);
-  while (restX() + seats[seats.length - 1] + step + 19 <= limit) seats.push(seats[seats.length - 1] + step);
-  return seats;
-}
-
-function restX() {
-  return scene.stations[scene.rest.station] * W + scene.rest.dx;
-}
-
-// Where an agent wants to be and whether that spot is a seat. Agents sharing a station are
-// ranked so they spread out instead of stacking on one pixel.
-// Seats and desks are sticky; see slots.js.
-const claimSlot = (n, field, count) => Slots.claimSlot(npcs, n, field, count);
-
-function placement(n) {
-  if (n.station !== scene.rest.station) n.seat = null;
-  if (n.station !== 'desk') n.desk = null;
-  if (n.attention) return { x: n.x, seated: false };
-  const mates = npcs.filter((o) => o.station === n.station && !o.attention);
-  const rank = mates.indexOf(n);
-  if (n.station === 'desk') {
-    const desk = claimSlot(n, 'desk', scene.desks.length);
-    if (desk != null) return { x: scene.desks[desk] * W + 6, seated: false };
-    // More agents than desks: the extras queue in the 16px gaps to the left of each desk.
-    const queue = npcs.filter((o) => o.station === 'desk' && o.desk == null);
-    const rank = queue.indexOf(n);
-    const lap = 1 + Math.floor(rank / scene.desks.length);
-    return { x: scene.desks[rank % scene.desks.length] * W + 6 - lap * 17, seated: false };
-  }
-  if (n.station === scene.rest.station) {
-    const seats = restSeats();
-    const seat = claimSlot(n, 'seat', seats.length);
-    if (seat != null) return { x: restX() + seats[seat], seated: true };
-    // More agents than seats: the rest stand beside the couch.
-    const standing = npcs.filter((o) => o.station === n.station && o.seat == null);
-    return { x: restX() - 8 - standing.indexOf(n) * 8, seated: false };
-  }
-  // `stand` shifts where agents stand relative to a station so they don't hide small furniture.
-  const stand = (scene.stand && scene.stand[n.station]) || 0;
-  return { x: scene.stations[n.station] * W + stand + (rank - (mates.length - 1) / 2) * 8, seated: false };
-}
+const restX = () => Behavior.restX(scene, W);
+const restSeats = () => Behavior.restSeats(scene, W);
+const placement = (n) => Behavior.placement(n, npcs, scene, W);
 
 function targetX(n) {
   return placement(n).x;
@@ -274,13 +213,7 @@ function drawBackground(t) {
 
 // ---- NPCs ------------------------------------------------------------------
 
-// Which animation and facing an agent uses, from what it is doing and the scene's `poses`.
-function poseFor(n, walking, seated) {
-  if (walking) return ['walk', n.dir > 0 ? 'right' : 'left'];
-  if (n.attention) return ['idle', 'down'];
-  if (n.station === scene.rest.station && !seated) return ['idle', 'down'];
-  return (scene.poses && scene.poses[n.station]) || ['idle', 'up'];
-}
+const poseFor = (n, walking, seated) => Behavior.poseFor(n, walking, seated, scene);
 
 function drawBubble(cx, topY, t) {
   const bob = Math.floor(t / 350) % 2;
@@ -289,15 +222,7 @@ function drawBubble(cx, topY, t) {
   rect('#e4572e', cx, topY - 3 - bob, 1, 1);
 }
 
-// Which emote bubble an agent shows: waiting on the user, working, or asleep after a long rest.
-function emoteKind(n) {
-  if (n.attention) return 'attention';
-  if (n.station === scene.rest.station) {
-    const after = ((scene.emotes && scene.emotes.sleepAfterSec) || 180) * 1000;
-    return Date.now() - n.restSince > after ? 'sleep' : null;
-  }
-  return n.emote;
-}
+const emoteKind = (n) => Behavior.emoteKind(n, scene);
 
 // Returns false when the scene has no emotes or the art isn't loaded, so callers can fall back.
 function drawEmote(kind, cx, headTop) {

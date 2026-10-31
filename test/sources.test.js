@@ -16,10 +16,13 @@ for (const dir of roots) {
   }
 }
 
-test('index.html loads slots.js before the renderer uses it', () => {
+test('index.html loads the shared modules before the renderer uses them', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
-  assert.ok(html.indexOf('slots.js') > -1);
-  assert.ok(html.indexOf('slots.js') < html.indexOf('renderer.js'));
+  for (const file of ['slots.js', 'behavior.js']) {
+    assert.ok(html.indexOf(file) > -1, `${file} is not loaded`);
+    assert.ok(html.indexOf(file) < html.indexOf('renderer.js'), `${file} loads after the renderer`);
+  }
+  assert.ok(html.indexOf('slots.js') < html.indexOf('behavior.js'), 'behavior needs slots first');
 });
 
 test('every page script exists', () => {
