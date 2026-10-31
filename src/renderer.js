@@ -313,6 +313,7 @@ menuCta.addEventListener('click', () => window.island.openMenu());
 
 window.island.onAdd(() => addNpc());
 window.island.onRemove(() => removeNpc());
+window.island.onPeek((on) => document.body.classList.toggle('peek', on));
 window.island.onCollapsed((on) => document.body.classList.toggle('collapsed', on));
 const showCta = document.getElementById('show-cta');
 showCta.addEventListener('mouseenter', () => window.island.setClickable(true));

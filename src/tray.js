@@ -91,6 +91,12 @@ function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabe
       checked: getLayout().onTop,
       click: (item) => setLayout({ onTop: item.checked }),
     },
+    {
+      label: 'Fade When Pointer Is Over It',
+      type: 'checkbox',
+      checked: getLayout().fade,
+      click: (item) => setLayout({ fade: item.checked }),
+    },
     { label: 'Show Station Labels', type: 'checkbox', checked: getLabels(), click: (item) => setLabels(item.checked) },
     { label: 'Station Guide…', click: () => showGuide(getSceneName()) },
     {

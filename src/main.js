@@ -28,7 +28,7 @@ const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 let showLabels = false; // off by default; the plates are an opt-in aid from the tray menu
 
 // How big the island is, where it sits, and whether other windows can cover it.
-const layout = { size: 'large', onTop: true, display: null };
+const layout = { size: 'large', onTop: true, fade: true, display: null };
 
 // Agents seen last run (session id + pid), restored on launch if their process is still alive.
 let savedAgents = [];
@@ -44,7 +44,7 @@ function restoreSettings() {
   const saved = parseSettings(text, { sceneNames });
   if (saved.scene) sceneIndex = sceneNames.indexOf(saved.scene);
   showLabels = saved.stationLabels;
-  Object.assign(layout, { size: saved.size, onTop: saved.onTop, display: saved.display });
+  Object.assign(layout, { size: saved.size, onTop: saved.onTop, fade: saved.fade, display: saved.display });
   savedAgents = saved.agents;
   askedAboutHooks = saved.askedAboutHooks;
 }
@@ -202,6 +202,17 @@ function createWindow() {
     if (savedAgents.length) restoreAgents(win);
   });
   setInterval(reapDeadAgents, 5000);
+  // The window ignores the mouse, so poll the cursor: over the island it fades out to show what is under it.
+  let peeking = false;
+  setInterval(() => {
+    const b = win.getBounds();
+    const p = screen.getCursorScreenPoint();
+    const over = layout.fade && !collapsed && p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height;
+    if (over !== peeking) {
+      peeking = over;
+      win.webContents.send('island:peek', over);
+    }
+  }, 120);
   // Follow monitors being plugged in, unplugged or rearranged.
   const onDisplaysChanged = () => {
     applyLayout();

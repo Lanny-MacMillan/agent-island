@@ -25,6 +25,7 @@ test('valid saved values are kept', () => {
     stationLabels: true,
     size: 'small',
     onTop: false,
+    fade: false,
     display: 7,
     askedAboutHooks: true,
     agents: [{ id: 'a', pid: 500 }],
@@ -72,4 +73,11 @@ test('settings survive a save and load round trip', () => {
 test('serializing fills in missing fields from the defaults', () => {
   const out = JSON.parse(serializeSettings({ scene: 'office' }));
   assert.deepEqual(Object.keys(out).sort(), Object.keys(defaults()).sort());
+});
+
+test('fade defaults on, is remembered, and ignores non-booleans', () => {
+  assert.equal(defaults().fade, true);
+  assert.equal(parse({ fade: false }).fade, false);
+  assert.equal(parse({ fade: 'no' }).fade, true);
+  assert.equal(parse(serializeSettings({ ...defaults(), fade: false })).fade, false);
 });
