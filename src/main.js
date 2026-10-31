@@ -21,13 +21,14 @@ let sceneIndex = Math.max(sceneNames.indexOf('office'), 0);
 // The chosen scene is remembered between launches in the app's user-data folder.
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 
-let showLabels = true;
+// Off by default; the plates are an opt-in aid from the tray menu.
+let showLabels = false;
 
 function restoreSettings() {
   try {
     const saved = JSON.parse(fs.readFileSync(settingsFile(), 'utf8'));
     if (sceneNames.indexOf(saved.scene) >= 0) sceneIndex = sceneNames.indexOf(saved.scene);
-    if (typeof saved.labels === 'boolean') showLabels = saved.labels;
+    if (typeof saved.stationLabels === 'boolean') showLabels = saved.stationLabels;
   } catch {
     // First launch, or an unreadable settings file: keep the defaults.
   }
@@ -35,7 +36,7 @@ function restoreSettings() {
 
 function rememberSettings() {
   try {
-    fs.writeFileSync(settingsFile(), JSON.stringify({ scene: sceneNames[sceneIndex], labels: showLabels }));
+    fs.writeFileSync(settingsFile(), JSON.stringify({ scene: sceneNames[sceneIndex], stationLabels: showLabels }));
   } catch (err) {
     console.error(`[settings] could not save: ${err.message}`);
   }
