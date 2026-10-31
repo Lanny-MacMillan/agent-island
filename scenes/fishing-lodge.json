@@ -1,0 +1,219 @@
+{
+ "extends": "office",
+ "title": "Fishing Lodge",
+ "shirts": [
+  "#2a6f97",
+  "#e9c46a",
+  "#588157",
+  "#bc4749",
+  "#f4a261",
+  "#a3b18a"
+ ],
+ "background": {
+  "wall": "rgba(120,80,50,0.6)",
+  "floor": "rgba(130,95,55,0.9)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    11,
+    18
+   ],
+   "bottom": [
+    11,
+    19
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    0,
+    12
+   ]
+  }
+ },
+ "labels": {
+  "desk": [
+   "Desk",
+   "Thinking and planning"
+  ],
+  "copier": [
+   "Cleaning bench",
+   "Writing and editing files"
+  ],
+  "shelf": [
+   "Rod rack",
+   "Reading and searching code"
+  ],
+  "rack": [
+   "Campfire",
+   "Running commands"
+  ],
+  "board": [
+   "Trophy wall",
+   "Web lookups"
+  ],
+  "meeting": [
+   "Bait tank",
+   "Handing work to sub-agents"
+  ],
+  "rest": [
+   "Lounge",
+   "Waiting for you"
+  ]
+ },
+ "itemPatch": {
+  "copier": {
+   "at": {
+    "station": "copier",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_63.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "shelf": {
+   "at": {
+    "station": "shelf",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_66.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "rack": {
+   "at": {
+    "station": "rack",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_57.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "board": {
+   "at": {
+    "station": "board",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_51.png",
+    "at": [
+     0,
+     -14
+    ]
+   }
+  },
+  "meeting": {
+   "at": {
+    "station": "meeting",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_53.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "coffee": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_11.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "furnitureAdd": [
+  {
+   "id": "art-1",
+   "at": {
+    "x": 0.158
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_50.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "art-2",
+   "at": {
+    "x": 0.76
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_52.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "art-3",
+   "at": {
+    "x": 0.27
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_56.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "umbrella",
+   "at": {
+    "fromRight": 44
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/9_Fishing_Singles_Shadowless/Fishing_Singles_Shadowless_76.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}
