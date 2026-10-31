@@ -1,0 +1,193 @@
+{
+ "extends": "office",
+ "title": "Gym",
+ "shirts": [
+  "#ef476f",
+  "#06d6a0",
+  "#ffd166",
+  "#118ab2",
+  "#f78c6b",
+  "#8338ec"
+ ],
+ "background": {
+  "wall": "rgba(60,70,90,0.6)",
+  "floor": "rgba(70,100,150,0.9)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    0,
+    34
+   ],
+   "bottom": [
+    0,
+    35
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    8,
+    30
+   ]
+  }
+ },
+ "labels": {
+  "desk": [
+   "Desk",
+   "Thinking and planning"
+  ],
+  "copier": [
+   "Bench press",
+   "Writing and editing files"
+  ],
+  "shelf": [
+   "Weight rack",
+   "Reading and searching code"
+  ],
+  "rack": [
+   "Treadmill",
+   "Running commands"
+  ],
+  "board": [
+   "Mirror wall",
+   "Web lookups"
+  ],
+  "meeting": [
+   "Ball corner",
+   "Handing work to sub-agents"
+  ],
+  "rest": [
+   "Lounge",
+   "Waiting for you"
+  ]
+ },
+ "itemPatch": {
+  "copier": {
+   "at": {
+    "station": "copier",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_166.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "shelf": {
+   "at": {
+    "station": "shelf",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_169.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "rack": {
+   "at": {
+    "station": "rack",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_187.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "board": {
+   "at": {
+    "station": "board",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_131.png",
+    "at": [
+     0,
+     -10
+    ]
+   }
+  },
+  "meeting": {
+   "at": {
+    "station": "meeting",
+    "dx": -16
+   },
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_120.png",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_122.png",
+     "at": [
+      16,
+      0
+     ]
+    }
+   ]
+  },
+  "coffee": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_111.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "furnitureAdd": [
+  {
+   "id": "mirror-1",
+   "at": {
+    "x": 0.158
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_131.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "mirror-2",
+   "at": {
+    "x": 0.76
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/8_Gym_Singles_Shadowless/Gym_Singles_Shadowless_131.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  }
+ ]
+}

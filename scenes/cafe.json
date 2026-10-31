@@ -1,0 +1,184 @@
+{
+ "extends": "office",
+ "title": "Cafe",
+ "shirts": [
+  "#8d5524",
+  "#e76f51",
+  "#f4a261",
+  "#2a9d8f",
+  "#e9c46a",
+  "#b5838d"
+ ],
+ "background": {
+  "wall": "rgba(240,225,190,0.6)",
+  "floor": "rgba(200,170,140,0.9)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    22,
+    24
+   ],
+   "bottom": [
+    22,
+    25
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    12,
+    26
+   ]
+  }
+ },
+ "labels": {
+  "desk": [
+   "Desk",
+   "Thinking and planning"
+  ],
+  "copier": [
+   "Espresso bar",
+   "Writing and editing files"
+  ],
+  "shelf": [
+   "Pastry case",
+   "Reading and searching code"
+  ],
+  "rack": [
+   "Stove",
+   "Running commands"
+  ],
+  "board": [
+   "Menu",
+   "Web lookups"
+  ],
+  "meeting": [
+   "Corner table",
+   "Handing work to sub-agents"
+  ],
+  "rest": [
+   "Lounge",
+   "Waiting for you"
+  ]
+ },
+ "itemPatch": {
+  "copier": {
+   "at": {
+    "station": "copier",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/12_Kitchen_Singles_Shadowless/Kitchen_Singles_Shadowless_178.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "shelf": {
+   "at": {
+    "station": "shelf",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/12_Kitchen_Singles_Shadowless/Kitchen_Singles_Shadowless_407.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "rack": {
+   "at": {
+    "station": "rack",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/12_Kitchen_Singles_Shadowless/Kitchen_Singles_Shadowless_155.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "board": {
+   "at": {
+    "station": "board",
+    "dx": -8
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/12_Kitchen_Singles_Shadowless/Kitchen_Singles_Shadowless_268.png",
+    "at": [
+     0,
+     -14
+    ]
+   }
+  },
+  "meeting": {
+   "at": {
+    "station": "meeting",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/12_Kitchen_Singles_Shadowless/Kitchen_Singles_Shadowless_336.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "coffee": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/12_Kitchen_Singles_Shadowless/Kitchen_Singles_Shadowless_177.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "furnitureAdd": [
+  {
+   "id": "menu-1",
+   "at": {
+    "x": 0.158
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/12_Kitchen_Singles_Shadowless/Kitchen_Singles_Shadowless_376.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "menu-2",
+   "at": {
+    "x": 0.76
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/12_Kitchen_Singles_Shadowless/Kitchen_Singles_Shadowless_378.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  }
+ ]
+}

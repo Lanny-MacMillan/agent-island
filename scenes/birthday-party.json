@@ -1,0 +1,225 @@
+{
+ "extends": "office",
+ "title": "Birthday Party",
+ "shirts": [
+  "#ff6b9d",
+  "#4cc9f0",
+  "#ffd166",
+  "#80ed99",
+  "#c77dff",
+  "#ff9f1c"
+ ],
+ "background": {
+  "wall": "rgba(255,200,220,0.6)",
+  "floor": "rgba(250,215,225,0.9)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    22,
+    0
+   ],
+   "bottom": [
+    22,
+    1
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    8,
+    8
+   ]
+  }
+ },
+ "labels": {
+  "desk": [
+   "Desk",
+   "Thinking and planning"
+  ],
+  "copier": [
+   "Gift table",
+   "Writing and editing files"
+  ],
+  "shelf": [
+   "Balloons",
+   "Reading and searching code"
+  ],
+  "rack": [
+   "Present pile",
+   "Running commands"
+  ],
+  "board": [
+   "Banner",
+   "Web lookups"
+  ],
+  "meeting": [
+   "Cake table",
+   "Handing work to sub-agents"
+  ],
+  "rest": [
+   "Lounge",
+   "Waiting for you"
+  ]
+ },
+ "itemPatch": {
+  "copier": {
+   "at": {
+    "station": "copier",
+    "dx": -16
+   },
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_1.png",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_4.png",
+     "at": [
+      16,
+      0
+     ]
+    }
+   ]
+  },
+  "shelf": {
+   "at": {
+    "station": "shelf",
+    "dx": -16
+   },
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_19.png",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_21.png",
+     "at": [
+      16,
+      0
+     ]
+    }
+   ]
+  },
+  "rack": {
+   "at": {
+    "station": "rack",
+    "dx": -16
+   },
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_3.png",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_5.png",
+     "at": [
+      16,
+      0
+     ]
+    }
+   ]
+  },
+  "board": {
+   "at": {
+    "station": "board",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_16.png",
+    "at": [
+     0,
+     -16
+    ]
+   }
+  },
+  "meeting": {
+   "at": {
+    "station": "meeting",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_9.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "coffee": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_27.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "furnitureAdd": [
+  {
+   "id": "banner-1",
+   "at": {
+    "x": 0.158
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_16.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "banner-2",
+   "at": {
+    "x": 0.76
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_16.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 1,
+    "clip": [
+     0,
+     0,
+     32,
+     15
+    ]
+   }
+  },
+  {
+   "id": "confetti",
+   "at": {
+    "x": 0.9
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/10_Birthday_Party_Singles_Shadowless/Birthday_Party_Singles_Shadowless_15.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}
