@@ -65,7 +65,7 @@
   "copier": {
    "at": {
     "station": "copier",
-    "dx": -16
+    "dx": -11
    },
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_433.png",
@@ -119,19 +119,28 @@
     "station": "meeting",
     "dx": -16
    },
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_146.png",
-    "at": [
-     0,
-     0
-    ]
-   }
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_1.png",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_5.png",
+     "at": [
+      16,
+      0
+     ]
+    }
+   ]
   },
   "coffee": {
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_3.png",
     "at": [
-     0,
+     -5,
      0
     ]
    }
@@ -141,63 +150,42 @@
   {
    "id": "wall-1",
    "at": {
-    "x": 0.158
+    "x": 0.109
    },
    "shapes": [],
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_441.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_281.png",
     "at": [
      0,
      0
     ],
     "top": 1,
     "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
-   }
-  },
-  {
-   "id": "wall-2",
-   "at": {
-    "x": 0.76
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_443.png",
-    "at": [
-     0,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
+     1,
+     8,
+     14,
+     18
     ]
    }
   },
   {
    "id": "wall-3",
    "at": {
-    "x": 0.27
+    "x": 0.272
    },
    "shapes": [],
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_445.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_44.png",
     "at": [
      0,
      0
     ],
-    "top": 1,
+    "top": 6,
     "clip": [
-     0,
-     0,
-     32,
-     15
+     1,
+     7,
+     14,
+     9
     ]
    }
   },
@@ -212,6 +200,27 @@
     "at": [
      0,
      0
+    ]
+   }
+  },
+  {
+   "id": "wall-4",
+   "at": {
+    "x": 0.302
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/21_Clothing_Store_Singles_Shadowless/Clothing_Store_Singles_Shadowless_45.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 6,
+    "clip": [
+     1,
+     7,
+     14,
+     9
     ]
    }
   }
