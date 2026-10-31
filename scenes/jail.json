@@ -123,7 +123,7 @@
     "dx": -16
    },
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/18_Jail_Singles_Shadowless/Jail_Singles_Shadowless_131.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/18_Jail_Singles_Shadowless/Jail_Singles_Shadowless_189.png",
     "at": [
      0,
      -14
@@ -192,27 +192,6 @@
    "shapes": [],
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/18_Jail_Singles_Shadowless/Jail_Singles_Shadowless_177.png",
-    "at": [
-     0,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
-   }
-  },
-  {
-   "id": "bars",
-   "at": {
-    "x": 0.27
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/18_Jail_Singles_Shadowless/Jail_Singles_Shadowless_21.png",
     "at": [
      0,
      0
