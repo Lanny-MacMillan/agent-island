@@ -1,0 +1,282 @@
+{
+ "extends": "office",
+ "title": "Christmas",
+ "shirts": [
+  "#d62839",
+  "#2a9d4a",
+  "#f4f1de",
+  "#f2b705",
+  "#3a86ff",
+  "#8338ec"
+ ],
+ "background": {
+  "wall": "rgba(60,15,20,0.7)",
+  "floor": "rgba(60,35,25,0.9)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    22,
+    2
+   ],
+   "bottom": [
+    22,
+    3
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    5,
+    12
+   ]
+  }
+ },
+ "labels": {
+  "desk": [
+   "Desk",
+   "Thinking and planning"
+  ],
+  "copier": [
+   "Gift wrap",
+   "Writing and editing files"
+  ],
+  "shelf": [
+   "Fireplace",
+   "Reading and searching code"
+  ],
+  "rack": [
+   "Workshop",
+   "Running commands"
+  ],
+  "board": [
+   "Tree",
+   "Web lookups"
+  ],
+  "meeting": [
+   "Santa's chair",
+   "Handing work to sub-agents"
+  ],
+  "rest": [
+   "Lounge",
+   "Waiting for you"
+  ]
+ },
+ "itemPatch": {
+  "copier": {
+   "at": {
+    "station": "copier",
+    "dx": -8
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_21.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "shelf": {
+   "at": {
+    "station": "shelf",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_68.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "rack": {
+   "at": {
+    "station": "rack",
+    "dx": -8
+   },
+   "sprite": [
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_70.png",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_24.png",
+     "at": [
+      16,
+      0
+     ]
+    }
+   ]
+  },
+  "board": {
+   "at": {
+    "station": "board",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_4.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "meeting": {
+   "at": {
+    "station": "meeting",
+    "dx": -16
+   },
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_88.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  "coffee": {
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_120.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "furnitureAdd": [
+  {
+   "id": "wreath-1",
+   "at": {
+    "x": 0.03
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_59.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 14
+   }
+  },
+  {
+   "id": "wreath-2",
+   "at": {
+    "x": 0.158
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_60.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 14
+   }
+  },
+  {
+   "id": "wreath-3",
+   "at": {
+    "x": 0.955
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_59.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 14
+   }
+  },
+  {
+   "id": "stocking-1",
+   "at": {
+    "x": 0.33
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_56.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 6
+   }
+  },
+  {
+   "id": "stocking-2",
+   "at": {
+    "x": 0.9
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_58.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": 6
+   }
+  },
+  {
+   "id": "gift-1",
+   "at": {
+    "x": 0.345
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_24.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "gift-2",
+   "at": {
+    "x": 0.78
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_26.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "gift-3",
+   "at": {
+    "fromRight": 36
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_25.png",
+    "at": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "sack",
+   "at": {
+    "x": 0.61
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/15_Christmas_Singles_Shadowless/Christmas_Singles_Shadowless_90.png",
+    "at": [
+     12,
+     0
+    ]
+   }
+  }
+ ]
+}
