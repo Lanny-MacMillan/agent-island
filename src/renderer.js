@@ -57,6 +57,31 @@ function renderLabels() {
   }
 }
 
+// Project-name tags under each agent. Real DOM text stays crisp; positions follow the agents every frame.
+let namesOn = true;
+const nameTags = new Map(); // npc id -> element
+function syncNames() {
+  const live = new Set();
+  for (const n of namesOn ? npcs : []) {
+    if (!n.project) continue;
+    live.add(n.id);
+    let el = nameTags.get(n.id);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'agent-name';
+      document.getElementById('names').append(el);
+      nameTags.set(n.id, el);
+    }
+    if (el.textContent !== n.project) el.textContent = n.project;
+    el.style.transform = `translateX(${Math.round((n.x + 3) * SCALE)}px) translateX(-50%)`;
+  }
+  for (const [id, el] of nameTags) {
+    if (live.has(id)) continue;
+    el.remove();
+    nameTags.delete(id);
+  }
+}
+
 function applyScene(next) {
   scene = next;
   renderLabels();
@@ -117,6 +142,7 @@ function onAgentEvent(evt) {
   }
   if (event === 'SessionEnd') return removeNpc(id);
   const npc = npcs.find((n) => n.sessionId === id) || addNpc(id);
+  if (evt.project) npc.project = evt.project;
   Behavior.applyAgentEvent(npc, evt, scene);
 }
 
@@ -302,6 +328,7 @@ function tick(t) {
 
     drawFurniture('front', t);
   }
+  syncNames();
   requestAnimationFrame(tick);
 }
 
@@ -314,6 +341,10 @@ menuCta.addEventListener('click', () => window.island.openMenu());
 window.island.onAdd(() => addNpc());
 window.island.onRemove(() => removeNpc());
 window.island.onPeek((on) => document.body.classList.toggle('peek', on));
+window.island.onNames((on) => {
+  namesOn = on;
+  syncNames();
+});
 window.island.onCollapsed((on) => document.body.classList.toggle('collapsed', on));
 const showCta = document.getElementById('show-cta');
 showCta.addEventListener('mouseenter', () => window.island.setClickable(true));

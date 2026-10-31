@@ -35,7 +35,7 @@ test('a hook event is accepted and reported', async () => {
     const status = await post(port, JSON.stringify({ session_id: 's1', hook_event_name: 'PreToolUse', tool_name: 'Bash' }));
     assert.equal(status, 204);
     await until(() => events.length);
-    assert.deepEqual(events[0], { id: 's1', event: 'PreToolUse', tool: 'Bash', pid: null });
+    assert.deepEqual(events[0], { id: 's1', event: 'PreToolUse', tool: 'Bash', project: null, pid: null });
   });
 });
 
@@ -107,5 +107,14 @@ test('oversized or non-string fields are dropped', async () => {
     await post(port, JSON.stringify({ session_id: { a: 1 }, hook_event_name: 'Stop' }));
     await new Promise((r) => setTimeout(r, 100));
     assert.equal(events.length, 0);
+  });
+});
+
+test('only the folder name of cwd is passed on, never the full path', async () => {
+  await withBridge(async (port, events) => {
+    await post(port, JSON.stringify({ session_id: 'p', hook_event_name: 'Stop', cwd: '/Users/someone/secret-client/api-server' }));
+    await until(() => events.length);
+    assert.equal(events[0].project, 'api-server');
+    assert.ok(!JSON.stringify(events[0]).includes('someone'));
   });
 });

@@ -8,6 +8,16 @@
       /* The only clickable part of the island: it opens the same menu as the menu-bar icon. */
       /* Station name plates along the floor edge, centered on each station by the renderer. */
       #labels { position: fixed; left: 0; right: 0; bottom: 0; height: 0; pointer-events: none; }
+      /* One tag per agent with its project folder, following the agent along the floor. */
+      #names { position: fixed; left: 0; right: 0; bottom: 0; height: 0; pointer-events: none; }
+      .agent-name {
+        position: absolute; bottom: 1px; left: 0; padding: 0 5px; max-width: 110px; overflow: hidden; text-overflow: ellipsis;
+        font: 600 10px -apple-system, system-ui, sans-serif; white-space: nowrap; color: #fff;
+        background: rgba(20, 22, 30, 0.65); border-radius: 3px;
+      }
+      body.collapsed #names { display: none; }
+      #names { transition: opacity 0.18s; }
+      body.peek:not(.collapsed) #names { opacity: 0.12; }
       .label {
         position: absolute; bottom: 2px; transform: translateX(-50%); padding: 1px 7px;
         font: 700 10px -apple-system, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase;
@@ -38,6 +48,7 @@
   <body>
     <canvas id="stage"></canvas>
     <div id="labels"></div>
+    <div id="names"></div>
     <div id="menu-cta" title="Scenes, hide, about, quit (Cmd+Shift+M)">&#9881; Menu</div>
     <div id="show-cta" title="Bring the island back (Cmd+Shift+H)">&#9650; Show Island &nbsp;&#8984;&#8679;H</div>
     <script src="slots.js"></script>

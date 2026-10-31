@@ -1,4 +1,4 @@
-const { app, BrowserWindow, screen, globalShortcut, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Notification, screen, globalShortcut, ipcMain, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { startBridge } = require('./bridge');
@@ -28,7 +28,7 @@ const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 let showLabels = false; // off by default; the plates are an opt-in aid from the tray menu
 
 // How big the island is, where it sits, and whether other windows can cover it.
-const layout = { size: 'large', onTop: true, fade: true, display: null };
+const layout = { size: 'large', onTop: true, fade: true, names: true, notify: true, display: null };
 
 // Agents seen last run (session id + pid), restored on launch if their process is still alive.
 let savedAgents = [];
@@ -44,7 +44,7 @@ function restoreSettings() {
   const saved = parseSettings(text, { sceneNames });
   if (saved.scene) sceneIndex = sceneNames.indexOf(saved.scene);
   showLabels = saved.stationLabels;
-  Object.assign(layout, { size: saved.size, onTop: saved.onTop, fade: saved.fade, display: saved.display });
+  Object.assign(layout, { size: saved.size, onTop: saved.onTop, fade: saved.fade, names: saved.names, notify: saved.notify, display: saved.display });
   savedAgents = saved.agents;
   askedAboutHooks = saved.askedAboutHooks;
 }
@@ -95,6 +95,16 @@ function applyLayout() {
   else mainWindow.setAlwaysOnTop(false);
 }
 
+// One alert per agent per half minute, so a chatty session cannot spam the notification center.
+const lastAlert = new Map();
+function alertIfWaiting(evt) {
+  if (evt.event !== 'Notification' || !layout.notify || !Notification.isSupported()) return;
+  const now = Date.now();
+  if (now - (lastAlert.get(evt.id) || 0) < 30000) return;
+  lastAlert.set(evt.id, now);
+  new Notification({ title: 'An agent needs you', body: evt.project ? `Waiting in ${evt.project}` : 'An agent is waiting for your input' }).show();
+}
+
 function setCollapsed(on) {
   collapsed = on;
   // Tell the page first so it swaps views before the window changes size.
@@ -105,6 +115,7 @@ function setCollapsed(on) {
 
 function setLayout(patch) {
   Object.assign(layout, patch);
+  if (mainWindow) mainWindow.webContents.send('names:set', layout.names);
   rememberSettings();
   applyLayout();
   if (tray) tray.rebuild();
@@ -198,6 +209,7 @@ function createWindow() {
   // Zoom is reset by a page load, so apply the saved layout once the page is up.
   win.webContents.on('did-finish-load', () => {
     win.webContents.send('island:collapsed', collapsed);
+    win.webContents.send('names:set', layout.names);
     applyLayout();
     if (savedAgents.length) restoreAgents(win);
   });
@@ -224,6 +236,7 @@ function createWindow() {
   startBridge((evt) => {
     console.log(`[bridge] ${evt.event} ${evt.tool || ''} ${evt.id}`);
     if (agentWatch.note(evt)) rememberSettings();
+    alertIfWaiting(evt);
     win.webContents.send('agent:event', evt);
   }, Number(process.env.AGENT_ISLAND_PORT) || undefined); // the override lets tests run beside a real island
 

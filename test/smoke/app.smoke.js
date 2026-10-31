@@ -40,7 +40,7 @@ function post(event) {
       res.on('end', () => resolve(res.statusCode));
     });
     req.on('error', reject);
-    req.end(JSON.stringify({ session_id: body.id, hook_event_name: body.event, tool_name: body.tool }));
+    req.end(JSON.stringify({ session_id: body.id, hook_event_name: body.event, tool_name: body.tool, cwd: body.cwd }));
   });
 }
 
@@ -144,6 +144,15 @@ test('the app starts, tracks agents through a session, and restores them after a
     assert.deepEqual(agents.map((n) => n.id).sort(), ['sess-a', 'sess-b', 'sess-c']);
     assert.equal(new Set(agents.map((n) => n.desk)).size, 3, 'each agent has its own desk');
     assert.ok(agents.every((n) => n.station === 'desk'));
+  });
+
+  await t.test('each agent shows the folder name of its project, never the full path', async () => {
+    assert.equal(await post({ id: 'sess-a', event: 'UserPromptSubmit', pid: a.pid, cwd: '/Users/someone/clients/proj-alpha' }), 204);
+    const tags = await until(async () => {
+      const found = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('.agent-name')].map((e) => e.textContent))`));
+      return found.length ? found : null;
+    }, 10000, 'a project name tag');
+    assert.deepEqual(tags, ['proj-alpha']);
   });
 
   await t.test('a waiting agent faces you and keeps its desk', async () => {

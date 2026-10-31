@@ -26,6 +26,8 @@ test('valid saved values are kept', () => {
     size: 'small',
     onTop: false,
     fade: false,
+    names: false,
+    notify: false,
     display: 7,
     askedAboutHooks: true,
     agents: [{ id: 'a', pid: 500 }],

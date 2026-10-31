@@ -97,6 +97,8 @@ function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabe
       checked: getLayout().fade,
       click: (item) => setLayout({ fade: item.checked }),
     },
+    { label: 'Show Project Names', type: 'checkbox', checked: getLayout().names, click: (item) => setLayout({ names: item.checked }) },
+    { label: 'Notify When an Agent Needs Me', type: 'checkbox', checked: getLayout().notify, click: (item) => setLayout({ notify: item.checked }) },
     { label: 'Show Station Labels', type: 'checkbox', checked: getLabels(), click: (item) => setLabels(item.checked) },
     { label: 'Station Guide…', click: () => showGuide(getSceneName()) },
     {
