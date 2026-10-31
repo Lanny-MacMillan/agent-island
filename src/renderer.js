@@ -154,35 +154,40 @@ function restX() {
 
 // Where an agent wants to be and whether that spot is a seat. Agents sharing a station are
 // ranked so they spread out instead of stacking on one pixel.
-// Seats are sticky: an agent keeps its chair until it leaves the couch (even while it stands up to
-// face you), and others take the lowest free chair, so two agents never share one.
-function claimSeat(n, count) {
-  const taken = new Set(npcs.filter((o) => o !== n && o.station === n.station && o.seat != null).map((o) => o.seat));
-  if (n.seat == null || n.seat >= count || taken.has(n.seat)) {
-    n.seat = null;
+// Seats and desks are sticky: an agent keeps its slot until it leaves that station (even while it
+// stands up to face you), and others take the lowest free slot, so two agents never share one.
+function claimSlot(n, field, count) {
+  const taken = new Set(npcs.filter((o) => o !== n && o.station === n.station && o[field] != null).map((o) => o[field]));
+  if (n[field] == null || n[field] >= count || taken.has(n[field])) {
+    n[field] = null;
     for (let i = 0; i < count; i++) {
       if (!taken.has(i)) {
-        n.seat = i;
+        n[field] = i;
         break;
       }
     }
   }
-  return n.seat;
+  return n[field];
 }
 
 function placement(n) {
   if (n.station !== scene.rest.station) n.seat = null;
+  if (n.station !== 'desk') n.desk = null;
   if (n.attention) return { x: n.x, seated: false };
   const mates = npcs.filter((o) => o.station === n.station && !o.attention);
   const rank = mates.indexOf(n);
   if (n.station === 'desk') {
-    const lap = Math.floor(rank / scene.desks.length);
-    // Agents beyond the desk count queue in the 16px gap to the left of each desk.
+    const desk = claimSlot(n, 'desk', scene.desks.length);
+    if (desk != null) return { x: scene.desks[desk] * W + 6, seated: false };
+    // More agents than desks: the extras queue in the 16px gaps to the left of each desk.
+    const queue = npcs.filter((o) => o.station === 'desk' && o.desk == null);
+    const rank = queue.indexOf(n);
+    const lap = 1 + Math.floor(rank / scene.desks.length);
     return { x: scene.desks[rank % scene.desks.length] * W + 6 - lap * 17, seated: false };
   }
   if (n.station === scene.rest.station) {
     const seats = restSeats();
-    const seat = claimSeat(n, seats.length);
+    const seat = claimSlot(n, 'seat', seats.length);
     if (seat != null) return { x: restX() + seats[seat], seated: true };
     // More agents than seats: the rest stand beside the couch.
     const standing = npcs.filter((o) => o.station === n.station && o.seat == null);
