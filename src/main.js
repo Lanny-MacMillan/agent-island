@@ -6,6 +6,9 @@ const { loadScene, listScenes } = require('./scene');
 const { characterParts, artBase } = require('./assets');
 const { createTray } = require('./tray');
 const { hooksInstalled, installHooks, removeHooks } = require('./hooks');
+const { createAgentWatch } = require('./agents');
+const { DOCK_HEIGHT, pickDisplay, dockLayout } = require('./layout');
+const { parseSettings, serializeSettings } = require('./settings');
 
 // Only scenes that load and validate are offered; a broken scene file is logged, not fatal.
 const sceneNames = listScenes().filter((name) => {
@@ -22,12 +25,9 @@ let sceneIndex = Math.max(sceneNames.indexOf('office'), 0);
 // The chosen scene is remembered between launches in the app's user-data folder.
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 
-// Off by default; the plates are an opt-in aid from the tray menu.
-let showLabels = false;
+let showLabels = false; // off by default; the plates are an opt-in aid from the tray menu
 
-// How big the island is, where it sits, and whether other windows can cover it. Sizes are zoom
-// factors (1, 5/6, 2/3 keep every art pixel a whole number of screen pixels on a retina display).
-const SIZES = { large: 1, medium: 5 / 6, small: 2 / 3 };
+// How big the island is, where it sits, and whether other windows can cover it.
 const layout = { size: 'large', onTop: true, display: null };
 
 // Agents seen last run (session id + pid), restored on launch if their process is still alive.
@@ -35,44 +35,40 @@ let savedAgents = [];
 let askedAboutHooks = false;
 
 function restoreSettings() {
+  let text = '';
   try {
-    const saved = JSON.parse(fs.readFileSync(settingsFile(), 'utf8'));
-    if (sceneNames.indexOf(saved.scene) >= 0) sceneIndex = sceneNames.indexOf(saved.scene);
-    if (typeof saved.stationLabels === 'boolean') showLabels = saved.stationLabels;
-    if (saved.size in SIZES) layout.size = saved.size;
-    if (typeof saved.onTop === 'boolean') layout.onTop = saved.onTop;
-    if (Number.isInteger(saved.display)) layout.display = saved.display;
-    if (Array.isArray(saved.agents)) savedAgents = saved.agents;
-    if (typeof saved.askedAboutHooks === 'boolean') askedAboutHooks = saved.askedAboutHooks;
+    text = fs.readFileSync(settingsFile(), 'utf8');
   } catch {
-    // First launch, or an unreadable settings file: keep the defaults.
+    // First launch: keep the defaults.
   }
+  const saved = parseSettings(text, { sceneNames });
+  if (saved.scene) sceneIndex = sceneNames.indexOf(saved.scene);
+  showLabels = saved.stationLabels;
+  Object.assign(layout, { size: saved.size, onTop: saved.onTop, display: saved.display });
+  savedAgents = saved.agents;
+  askedAboutHooks = saved.askedAboutHooks;
 }
 
 function rememberSettings() {
   try {
-    fs.writeFileSync(settingsFile(), JSON.stringify({ scene: sceneNames[sceneIndex], stationLabels: showLabels, ...layout, askedAboutHooks, agents: [...watched].map(([id, pid]) => ({ id, pid })) }));
+    fs.writeFileSync(
+      settingsFile(),
+      serializeSettings({ scene: sceneNames[sceneIndex], stationLabels: showLabels, ...layout, askedAboutHooks, agents: agentWatch.entries() })
+    );
   } catch (err) {
     console.error(`[settings] could not save: ${err.message}`);
   }
 }
 
-// The strip is the same height on every monitor: the scene art is drawn for this size, and a tall
-// or very large display would otherwise stretch it.
-const DOCK_HEIGHT = 170;
-
 // The chosen monitor, or the primary one when none is chosen or it has been unplugged.
-function targetDisplay() {
-  return screen.getAllDisplays().find((d) => d.id === layout.display) || screen.getPrimaryDisplay();
-}
+const targetDisplay = () => pickDisplay(screen.getAllDisplays(), screen.getPrimaryDisplay(), layout.display);
 
 let mainWindow = null;
 // Collapsed: the island shrinks to a small "Show Island" pill instead of vanishing.
 let collapsed = false;
-const PILL = { width: 230, height: 34 };
-// Agents whose process we can watch (session id -> pid): when it exits without a SessionEnd
-// (terminal closed, process killed), the worker is removed.
-const watched = new Map();
+// Agents whose process we can watch: when it exits without a SessionEnd (terminal closed, process
+// killed), the worker is removed.
+const agentWatch = createAgentWatch();
 let tray = null;
 
 // Used by both the menu-bar menu and the keyboard shortcut.
@@ -90,28 +86,12 @@ function setLabels(on) {
   if (tray) tray.rebuild();
 }
 
-// The strip always spans the screen; smaller sizes shrink it (zoom) so it is shorter and holds more art.
 function applyLayout() {
   if (!mainWindow) return;
-  const { workArea } = targetDisplay();
-  if (collapsed) {
-    mainWindow.webContents.setZoomFactor(1);
-    mainWindow.setBounds({
-      x: workArea.x + workArea.width - PILL.width - 12,
-      y: workArea.y + workArea.height - PILL.height - 8,
-      width: PILL.width,
-      height: PILL.height,
-    });
-    mainWindow.setAlwaysOnTop(true, 'screen-saver');
-    return;
-  }
-  const zoom = SIZES[layout.size];
-  const width = workArea.width;
-  const height = Math.round(DOCK_HEIGHT * zoom);
+  const { zoom, bounds, alwaysOnTop } = dockLayout(targetDisplay().workArea, { ...layout, collapsed });
   mainWindow.webContents.setZoomFactor(zoom);
-  mainWindow.setBounds({ x: workArea.x, y: workArea.y + workArea.height - height, width, height });
-  // Behind-windows mode: ordinary stacking, so any app window you click covers the island.
-  if (layout.onTop) mainWindow.setAlwaysOnTop(true, 'screen-saver');
+  mainWindow.setBounds(bounds);
+  if (alwaysOnTop) mainWindow.setAlwaysOnTop(true, 'screen-saver');
   else mainWindow.setAlwaysOnTop(false);
 }
 
@@ -131,35 +111,18 @@ function setLayout(patch) {
 }
 
 function reapDeadAgents() {
-  for (const [id, pid] of watched) {
-    try {
-      process.kill(pid, 0);
-    } catch (err) {
-      if (err.code === 'EPERM') continue; // alive, just not ours to signal
-      watched.delete(id);
-      rememberSettings();
-      console.log(`[bridge] process ${pid} gone, removing ${id}`);
-      mainWindow.webContents.send('agent:event', { id, event: 'SessionEnd', tool: null });
-    }
+  const gone = agentWatch.reap();
+  if (!gone.length) return;
+  rememberSettings();
+  for (const { id, pid } of gone) {
+    console.log(`[bridge] process ${pid} gone, removing ${id}`);
+    mainWindow.webContents.send('agent:event', { id, event: 'SessionEnd', tool: null });
   }
 }
 
-const isAlive = (pid) => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    return err.code === 'EPERM';
-  }
-};
-
 // Bring back agents from the last run that are still open, resting until they next act.
 function restoreAgents(win) {
-  for (const { id, pid } of savedAgents) {
-    if (typeof id !== 'string' || !Number.isInteger(pid) || !isAlive(pid)) continue;
-    watched.set(id, pid);
-    win.webContents.send('agent:event', { id, event: 'Stop', tool: null });
-  }
+  for (const id of agentWatch.restore(savedAgents)) win.webContents.send('agent:event', { id, event: 'Stop', tool: null });
   savedAgents = [];
   rememberSettings();
 }
@@ -249,12 +212,7 @@ function createWindow() {
 
   startBridge((evt) => {
     console.log(`[bridge] ${evt.event} ${evt.tool || ''} ${evt.id}`);
-    if (evt.event === 'SessionEnd') {
-      if (watched.delete(evt.id)) rememberSettings();
-    } else if (evt.pid && watched.get(evt.id) !== evt.pid) {
-      watched.set(evt.id, evt.pid);
-      rememberSettings();
-    }
+    if (agentWatch.note(evt)) rememberSettings();
     win.webContents.send('agent:event', evt);
   });
 
