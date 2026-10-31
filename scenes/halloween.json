@@ -131,5 +131,35 @@
     ]
    }
   }
- ]
+ ],
+ "labels": {
+  "desk": [
+   "Desk",
+   "Thinking and planning"
+  ],
+  "copier": [
+   "Spell press",
+   "Writing and editing files"
+  ],
+  "shelf": [
+   "Spooky shelf",
+   "Reading and searching code"
+  ],
+  "rack": [
+   "Coffins",
+   "Running commands"
+  ],
+  "board": [
+   "Cauldron",
+   "Web lookups"
+  ],
+  "meeting": [
+   "Summoning circle",
+   "Handing work to sub-agents"
+  ],
+  "rest": [
+   "Lounge",
+   "Waiting for you"
+  ]
+ }
 }
