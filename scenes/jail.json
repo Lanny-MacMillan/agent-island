@@ -72,7 +72,7 @@
   "copier": {
    "at": {
     "station": "copier",
-    "dx": -16
+    "dx": -11
    },
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/18_Jail_Singles_Shadowless/Jail_Singles_Shadowless_90.png",
@@ -157,7 +157,7 @@
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/18_Jail_Singles_Shadowless/Jail_Singles_Shadowless_100.png",
     "at": [
      -8,
-     0
+     9
     ]
    }
   }
@@ -166,7 +166,7 @@
   {
    "id": "poster-1",
    "at": {
-    "x": 0.158
+    "x": 0.1527777777777778
    },
    "shapes": [],
    "sprite": {
@@ -175,19 +175,19 @@
      0,
      0
     ],
-    "top": 1,
+    "top": -6,
     "clip": [
-     0,
-     0,
-     32,
-     15
+     2,
+     10,
+     12,
+     12
     ]
    }
   },
   {
    "id": "poster-2",
    "at": {
-    "x": 0.76
+    "x": 0.7658730158730159
    },
    "shapes": [],
    "sprite": {
@@ -196,12 +196,12 @@
      0,
      0
     ],
-    "top": 1,
+    "top": -4,
     "clip": [
-     0,
-     0,
-     32,
-     15
+     3,
+     8,
+     10,
+     13
     ]
    }
   }

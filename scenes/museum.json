@@ -37,7 +37,7 @@
    "Thinking and planning"
   ],
   "copier": [
-   "Ticket kiosk",
+   "Ticket desk",
    "Writing and editing files"
   ],
   "shelf": [
@@ -68,7 +68,7 @@
     "dx": -16
    },
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_25.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_39.png",
     "at": [
      0,
      0
@@ -131,7 +131,7 @@
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_51.png",
     "at": [
-     0,
+     -6,
      0
     ]
    }
@@ -141,70 +141,49 @@
   {
    "id": "art-1",
    "at": {
-    "x": 0.158
+    "x": 0.10714285714285714
    },
    "shapes": [],
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_96.png",
     "at": [
-     -8,
+     0,
      0
     ],
-    "top": 1,
+    "top": 2,
     "clip": [
      0,
-     6,
+     1,
      16,
-     15
-    ]
-   }
-  },
-  {
-   "id": "art-2",
-   "at": {
-    "x": 0.76
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_113.png",
-    "at": [
-     0,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
-     9,
-     32,
-     15
+     27
     ]
    }
   },
   {
    "id": "art-3",
    "at": {
-    "x": 0.243
+    "x": 0.19246031746031747
    },
    "shapes": [],
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_98.png",
     "at": [
-     -8,
+     0,
      0
     ],
-    "top": 1,
+    "top": -3,
     "clip": [
      0,
-     6,
+     7,
      16,
-     15
+     23
     ]
    }
   },
   {
    "id": "plant",
    "at": {
-    "x": 0.31
+    "x": 0.2757936507936508
    },
    "shapes": [],
    "sprite": {
@@ -212,6 +191,48 @@
     "at": [
      0,
      0
+    ]
+   }
+  },
+  {
+   "id": "art-2",
+   "at": {
+    "x": 0.6746031746031746
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_100.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": -7,
+    "clip": [
+     1,
+     8,
+     14,
+     20
+    ]
+   }
+  },
+  {
+   "id": "art-4",
+   "at": {
+    "x": 0.7182539682539683
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/22_Museum_Singles_Shadowless/Museum_Singles_Shadowless_94.png",
+    "at": [
+     0,
+     0
+    ],
+    "top": -5,
+    "clip": [
+     1,
+     8,
+     14,
+     20
     ]
    }
   }

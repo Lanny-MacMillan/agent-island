@@ -141,20 +141,41 @@
   {
    "id": "award-1",
    "at": {
-    "x": 0.158
+    "x": 0.1527777777777778
    },
    "shapes": [],
    "sprite": {
     "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/6_Music_and_Sport_Shadowless/Music_and_Sport_Singles_Shadowless_96.png",
     "at": [
-     -8,
+     0,
      0
     ],
-    "top": 1,
+    "top": -7,
     "clip": [
+     1,
+     10,
+     13,
+     15
+    ]
+   }
+  },
+  {
+   "id": "award-3",
+   "at": {
+    "x": 0.23809523809523808
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/6_Music_and_Sport_Shadowless/Music_and_Sport_Singles_Shadowless_104.png",
+    "at": [
      0,
-     9,
-     16,
+     0
+    ],
+    "top": -7,
+    "clip": [
+     1,
+     10,
+     13,
      15
     ]
    }
@@ -162,7 +183,7 @@
   {
    "id": "award-2",
    "at": {
-    "x": 0.76
+    "x": 0.7281746031746031
    },
    "shapes": [],
    "sprite": {
@@ -171,33 +192,12 @@
      0,
      0
     ],
-    "top": 1,
+    "top": -7,
     "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
-   }
-  },
-  {
-   "id": "award-3",
-   "at": {
-    "x": 0.27
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/6_Music_and_Sport_Shadowless/Music_and_Sport_Singles_Shadowless_105.png",
-    "at": [
-     -8,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
+     2,
      9,
-     16,
-     15
+     27,
+     16
     ]
    }
   },

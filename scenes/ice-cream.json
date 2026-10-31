@@ -150,7 +150,7 @@
   {
    "id": "cone-1",
    "at": {
-    "x": 0.158
+    "x": 0.09523809523809523
    },
    "shapes": [],
    "sprite": {
@@ -159,61 +159,19 @@
      0,
      0
     ],
-    "top": 1,
+    "top": -4,
     "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
-   }
-  },
-  {
-   "id": "cone-2",
-   "at": {
-    "x": 0.76
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/24_Ice_Cream_Shop_Singles_Shadowless/Ice_Cream_Shop_Singles_Shadowless_17.png",
-    "at": [
-     0,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
-   }
-  },
-  {
-   "id": "cone-3",
-   "at": {
-    "x": 0.27
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/24_Ice_Cream_Shop_Singles_Shadowless/Ice_Cream_Shop_Singles_Shadowless_18.png",
-    "at": [
-     0,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
+     2,
+     7,
+     28,
+     25
     ]
    }
   },
   {
    "id": "sign",
    "at": {
-    "x": 0.325
+    "x": 0.2222222222222222
    },
    "shapes": [],
    "sprite": {
@@ -222,12 +180,54 @@
      0,
      0
     ],
-    "top": 1,
+    "top": -6,
     "clip": [
+     2,
+     7,
+     28,
+     19
+    ]
+   }
+  },
+  {
+   "id": "cone-3",
+   "at": {
+    "x": 0.26587301587301587
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/24_Ice_Cream_Shop_Singles_Shadowless/Ice_Cream_Shop_Singles_Shadowless_18.png",
+    "at": [
      0,
+     0
+    ],
+    "top": -4,
+    "clip": [
+     2,
+     7,
+     28,
+     25
+    ]
+   }
+  },
+  {
+   "id": "cone-2",
+   "at": {
+    "x": 0.7123015873015873
+   },
+   "shapes": [],
+   "sprite": {
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/24_Ice_Cream_Shop_Singles_Shadowless/Ice_Cream_Shop_Singles_Shadowless_17.png",
+    "at": [
      0,
-     32,
-     15
+     0
+    ],
+    "top": -6,
+    "clip": [
+     2,
+     7,
+     28,
+     25
     ]
    }
   }
