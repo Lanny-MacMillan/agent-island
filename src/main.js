@@ -214,7 +214,7 @@ function createWindow() {
     console.log(`[bridge] ${evt.event} ${evt.tool || ''} ${evt.id}`);
     if (agentWatch.note(evt)) rememberSettings();
     win.webContents.send('agent:event', evt);
-  });
+  }, Number(process.env.AGENT_ISLAND_PORT) || undefined); // the override lets tests run beside a real island
 
   // Manual spawning for testing without a live agent.
   globalShortcut.register('CommandOrControl+Shift+=', () => win.webContents.send('npc:add'));
