@@ -10,9 +10,26 @@
   "#fee440"
  ],
  "background": {
-  "wall": "rgba(8, 10, 30, 0.72)",
-  "floor": "rgba(40, 46, 70, 0.95)",
-  "stars": 40
+  "wall": "rgb(52,58,72)",
+  "floor": "rgb(62,68,82)",
+  "wallArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+   "top": [
+    1,
+    34
+   ],
+   "bottom": [
+    1,
+    35
+   ]
+  },
+  "floorArt": {
+   "img": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+   "tile": [
+    9,
+    28
+   ]
+  }
  },
  "labels": {
   "desk": [
@@ -48,10 +65,10 @@
   "copier": {
    "at": {
     "station": "copier",
-    "dx": -8
+    "dx": -6
    },
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_239.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_328.png",
     "at": [
      0,
      0
@@ -64,7 +81,7 @@
     "dx": -16
    },
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_59.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_301.png",
     "at": [
      0,
      0
@@ -112,7 +129,7 @@
   },
   "coffee": {
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_106.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_119.png",
     "at": [
      -18,
      0
@@ -122,88 +139,649 @@
  },
  "furnitureAdd": [
   {
-   "id": "porthole-1",
+   "id": "window-1",
    "at": {
-    "x": 0.155
+    "x": 0.055
+   },
+   "shapes": [
+    {
+     "c": "#8d9bb0",
+     "r": [
+      0,
+      -48,
+      22,
+      14
+     ]
+    },
+    {
+     "c": "#03041a",
+     "r": [
+      2,
+      -46,
+      18,
+      10
+     ]
+    },
+    {
+     "c": "#1a2a5c",
+     "r": [
+      2,
+      -46,
+      18,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      4,
+      -44,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      9,
+      -40,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      14,
+      -45,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      17,
+      -41,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      6,
+      -38,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      12,
+      -37,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      15,
+      -43,
+      1,
+      1
+     ],
+     "blink": {
+      "c2": "#5a6a9a",
+      "ms": 700
+     }
+    },
+    {
+     "c": "#4f8fd8",
+     "r": [
+      14,
+      -40,
+      4,
+      3
+     ]
+    },
+    {
+     "c": "#9cc8f5",
+     "r": [
+      14,
+      -40,
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "window-2",
+   "at": {
+    "x": 0.15
+   },
+   "shapes": [
+    {
+     "c": "#8d9bb0",
+     "r": [
+      0,
+      -48,
+      22,
+      14
+     ]
+    },
+    {
+     "c": "#03041a",
+     "r": [
+      2,
+      -46,
+      18,
+      10
+     ]
+    },
+    {
+     "c": "#1a2a5c",
+     "r": [
+      2,
+      -46,
+      18,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      4,
+      -44,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      9,
+      -40,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      14,
+      -45,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      17,
+      -41,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      6,
+      -38,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      12,
+      -37,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      15,
+      -43,
+      1,
+      1
+     ],
+     "blink": {
+      "c2": "#5a6a9a",
+      "ms": 700
+     }
+    },
+    {
+     "c": "#4f8fd8",
+     "r": [
+      14,
+      -40,
+      4,
+      3
+     ]
+    },
+    {
+     "c": "#9cc8f5",
+     "r": [
+      14,
+      -40,
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "window-3",
+   "at": {
+    "x": 0.245
+   },
+   "shapes": [
+    {
+     "c": "#8d9bb0",
+     "r": [
+      0,
+      -48,
+      22,
+      14
+     ]
+    },
+    {
+     "c": "#03041a",
+     "r": [
+      2,
+      -46,
+      18,
+      10
+     ]
+    },
+    {
+     "c": "#1a2a5c",
+     "r": [
+      2,
+      -46,
+      18,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      4,
+      -44,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      9,
+      -40,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      14,
+      -45,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      17,
+      -41,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      6,
+      -38,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      12,
+      -37,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      15,
+      -43,
+      1,
+      1
+     ],
+     "blink": {
+      "c2": "#5a6a9a",
+      "ms": 700
+     }
+    },
+    {
+     "c": "#4f8fd8",
+     "r": [
+      14,
+      -40,
+      4,
+      3
+     ]
+    },
+    {
+     "c": "#9cc8f5",
+     "r": [
+      14,
+      -40,
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "window-4",
+   "at": {
+    "x": 0.79
+   },
+   "shapes": [
+    {
+     "c": "#8d9bb0",
+     "r": [
+      0,
+      -48,
+      22,
+      14
+     ]
+    },
+    {
+     "c": "#03041a",
+     "r": [
+      2,
+      -46,
+      18,
+      10
+     ]
+    },
+    {
+     "c": "#1a2a5c",
+     "r": [
+      2,
+      -46,
+      18,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      4,
+      -44,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      9,
+      -40,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      14,
+      -45,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      17,
+      -41,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      6,
+      -38,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      12,
+      -37,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      15,
+      -43,
+      1,
+      1
+     ],
+     "blink": {
+      "c2": "#5a6a9a",
+      "ms": 700
+     }
+    },
+    {
+     "c": "#4f8fd8",
+     "r": [
+      14,
+      -40,
+      4,
+      3
+     ]
+    },
+    {
+     "c": "#9cc8f5",
+     "r": [
+      14,
+      -40,
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "window-5",
+   "at": {
+    "x": 0.905
+   },
+   "shapes": [
+    {
+     "c": "#8d9bb0",
+     "r": [
+      0,
+      -48,
+      22,
+      14
+     ]
+    },
+    {
+     "c": "#03041a",
+     "r": [
+      2,
+      -46,
+      18,
+      10
+     ]
+    },
+    {
+     "c": "#1a2a5c",
+     "r": [
+      2,
+      -46,
+      18,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      4,
+      -44,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      9,
+      -40,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      14,
+      -45,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      17,
+      -41,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      6,
+      -38,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      12,
+      -37,
+      1,
+      1
+     ]
+    },
+    {
+     "c": "#ffffff",
+     "r": [
+      15,
+      -43,
+      1,
+      1
+     ],
+     "blink": {
+      "c2": "#5a6a9a",
+      "ms": 700
+     }
+    },
+    {
+     "c": "#4f8fd8",
+     "r": [
+      14,
+      -40,
+      4,
+      3
+     ]
+    },
+    {
+     "c": "#9cc8f5",
+     "r": [
+      14,
+      -40,
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hazard",
+   "at": {
+    "x": 0.335
    },
    "shapes": [],
    "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_168.png",
+    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_244.png",
     "at": [
      0,
      0
     ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
+    "top": 2
    }
   },
   {
-   "id": "porthole-2",
+   "id": "status-light",
    "at": {
-    "x": 0.76
+    "x": 0.7
    },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_168.png",
-    "at": [
-     0,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
-   }
-  },
-  {
-   "id": "porthole-3",
-   "at": {
-    "fromRight": 16
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_168.png",
-    "at": [
-     0,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
-   }
-  },
-  {
-   "id": "screen-wall",
-   "at": {
-    "x": 0.27
-   },
-   "shapes": [],
-   "sprite": {
-    "img": "1_Interiors/16x16/Theme_Sorter_Shadowless_Singles/19_Hospital_SIngles_Shadowless/Hospital_Singles_Shadowless_270.png",
-    "at": [
-     0,
-     0
-    ],
-    "top": 1,
-    "clip": [
-     0,
-     0,
-     32,
-     15
-    ]
-   }
+   "shapes": [
+    {
+     "c": "#e63946",
+     "r": [
+      0,
+      -44,
+      3,
+      3
+     ],
+     "blink": {
+      "c2": "#5a1a20",
+      "ms": 500
+     }
+    },
+    {
+     "c": "#39d98a",
+     "r": [
+      6,
+      -44,
+      3,
+      3
+     ]
+    }
+   ]
   }
  ]
 }
