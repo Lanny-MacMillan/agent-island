@@ -34,7 +34,7 @@ async function until(fn, ms = 15000, what = 'condition') {
 function post(event) {
   const { pid, ...body } = event;
   return new Promise((resolve, reject) => {
-    const headers = pid ? { 'X-Agent-Pid': String(pid) } : {};
+    const headers = { 'Content-Type': 'application/json', ...(pid ? { 'X-Agent-Pid': String(pid) } : {}) };
     const req = http.request({ host: '127.0.0.1', port: BRIDGE_PORT, path: '/event', method: 'POST', headers }, (res) => {
       res.resume();
       res.on('end', () => resolve(res.statusCode));
