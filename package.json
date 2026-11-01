@@ -8,7 +8,7 @@
     "test": "node --test test/*.test.js",
     "test:smoke": "node --test --test-concurrency=1 test/smoke/*.smoke.js"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "devDependencies": {
     "electron": "^45.1.0"

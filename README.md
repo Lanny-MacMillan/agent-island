@@ -138,4 +138,4 @@ A work in progress, macOS only for now. The hook command uses `curl` and `ps`, a
 
 ## License
 
-No license has been chosen yet, so all rights are reserved for now. The art from LimeZu is covered by its own license, described above.
+The code is [MIT licensed](LICENSE). The art from LimeZu is not part of this repository and is covered by its own license, described under [Art](#art). The logo, diagram and drawn-look image in `docs/images` are original and share the MIT license.
