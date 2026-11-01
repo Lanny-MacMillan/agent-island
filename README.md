@@ -17,12 +17,6 @@ Run a few coding agents at once and it gets hard to tell which one is busy, whic
 
 The island is click-through, so it never gets in the way of the windows under it.
 
-<p align="center">
-  <img src="docs/images/island-no-art.png" alt="The island in its built-in drawn style: desks with monitors, a copier, a bookshelf, a server rack, a whiteboard and a couch, with small workers in each spot">
-  <br>
-  <sub>The built-in drawn look, which needs no art pack. See <a href="#art">Art</a> for the full pixel-art version.</sub>
-</p>
-
 ## Install
 
 You need macOS and Node 22 or newer.
@@ -102,7 +96,7 @@ A scene is one JSON file in [`scenes/`](scenes), and a new one can extend an exi
 
 ## Art
 
-The full-color look uses the **Modern Interiors** pixel art by [LimeZu](https://limezu.itch.io/moderninteriors). That art is licensed for use inside an app but **not for redistribution**, so it is not in this repository and never will be. Without it, the app still runs with the simple drawn look in the image at the top.
+The full-color look uses the **Modern Interiors** pixel art by [LimeZu](https://limezu.itch.io/moderninteriors). That art is licensed for use inside an app but **not for redistribution**, so it is not in this repository and never will be. Without it, the app still runs, with a simple drawn look.
 
 To use it, buy the pack and unzip it to `assets/modern-interiors/`. The folder is git-ignored and CI fails if any of it is tracked. The details are in [`docs/ASSETS.md`](docs/ASSETS.md). The pixel art in this README (the logo and diagram) is original.
 
@@ -134,4 +128,4 @@ A work in progress, macOS only for now. The hook command uses `curl` and `ps`, a
 
 ## License
 
-The code is [MIT licensed](LICENSE). The art from LimeZu is not part of this repository and is covered by its own license, described under [Art](#art). The logo, diagram and drawn-look image in `docs/images` are original and share the MIT license.
+The code is [MIT licensed](LICENSE). The art from LimeZu is not part of this repository and is covered by its own license, described under [Art](#art). The banner, logo and diagram in `docs/images` are original and share the MIT license.
