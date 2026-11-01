@@ -135,7 +135,9 @@ function reapDeadAgents() {
 
 // Bring back agents from the last run that are still open, resting until they next act.
 function restoreAgents(win) {
-  for (const id of agentWatch.restore(savedAgents)) win.webContents.send('agent:event', { id, event: 'Stop', tool: null });
+  for (const id of agentWatch.restore(savedAgents)) {
+    win.webContents.send('agent:event', { id, event: 'Stop', tool: null, project: agentWatch.projectOf(id) });
+  }
   savedAgents = [];
   rememberSettings();
 }
@@ -238,6 +240,7 @@ function createWindow() {
   startBridge((evt) => {
     console.log(`[bridge] ${evt.event} ${evt.tool || ''} ${evt.id}`);
     if (agentWatch.note(evt)) rememberSettings();
+    evt.project = agentWatch.projectOf(evt.id); // pinned to the session's first folder, not wherever it is now
     alertIfWaiting(evt);
     win.webContents.send('agent:event', evt);
   }, Number(process.env.AGENT_ISLAND_PORT) || undefined); // the override lets tests run beside a real island

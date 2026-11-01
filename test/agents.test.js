@@ -100,3 +100,38 @@ test('a restored agent is then reaped when its process exits', () => {
   alive.delete(500);
   assert.deepEqual(w.reap(), [{ id: 'live', pid: 500 }]);
 });
+
+test('a session keeps the first project folder it reported, even as its cwd wanders', () => {
+  const w = createAgentWatch(() => true);
+  assert.equal(w.projectOf('s'), null);
+  w.note({ id: 's', event: 'SessionStart', pid: 500, project: 'next-holiday' });
+  w.note({ id: 's', event: 'PreToolUse', pid: 500, project: 'api' });
+  w.note({ id: 's', event: 'PreToolUse', pid: 500, project: 'slices' });
+  assert.equal(w.projectOf('s'), 'next-holiday');
+});
+
+test('the pinned project is saved, restored, and forgotten when the session ends or is reaped', () => {
+  let alive = true;
+  const w = createAgentWatch(() => alive);
+  w.note({ id: 's', event: 'Stop', pid: 500, project: 'glitchkin' });
+  assert.deepEqual(w.entries(), [{ id: 's', pid: 500, project: 'glitchkin' }]);
+
+  const back = createAgentWatch(() => true);
+  back.restore(w.entries());
+  assert.equal(back.projectOf('s'), 'glitchkin');
+
+  back.note({ id: 's', event: 'SessionEnd' });
+  assert.equal(back.projectOf('s'), null);
+
+  alive = false;
+  w.reap();
+  assert.equal(w.projectOf('s'), null);
+});
+
+test('a project report alone counts as a change to save, and blank names are ignored', () => {
+  const w = createAgentWatch(() => true);
+  assert.equal(w.note({ id: 's', event: 'Stop', pid: null, project: 'x' }), true);
+  assert.equal(w.note({ id: 's', event: 'Stop', pid: null, project: 'y' }), false);
+  assert.equal(w.note({ id: 't', event: 'Stop', pid: null, project: '' }), false);
+  assert.equal(w.projectOf('t'), null);
+});
