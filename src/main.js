@@ -1,4 +1,4 @@
-const { app, BrowserWindow, screen, globalShortcut, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Notification, screen, globalShortcut, ipcMain, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { startBridge } = require('./bridge');
@@ -9,6 +9,7 @@ const { hooksInstalled, installHooks, removeHooks } = require('./hooks');
 const { createAgentWatch } = require('./agents');
 const { DOCK_HEIGHT, pickDisplay, dockLayout } = require('./layout');
 const { parseSettings, serializeSettings } = require('./settings');
+const { registerAll } = require('./shortcuts');
 
 // Only scenes that load and validate are offered; a broken scene file is logged, not fatal.
 const sceneNames = listScenes().filter((name) => {
@@ -28,7 +29,7 @@ const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 let showLabels = false; // off by default; the plates are an opt-in aid from the tray menu
 
 // How big the island is, where it sits, and whether other windows can cover it.
-const layout = { size: 'large', onTop: true, display: null };
+const layout = { size: 'large', onTop: true, fade: false, names: true, notify: true, display: null };
 
 // Agents seen last run (session id + pid), restored on launch if their process is still alive.
 let savedAgents = [];
@@ -44,7 +45,7 @@ function restoreSettings() {
   const saved = parseSettings(text, { sceneNames });
   if (saved.scene) sceneIndex = sceneNames.indexOf(saved.scene);
   showLabels = saved.stationLabels;
-  Object.assign(layout, { size: saved.size, onTop: saved.onTop, display: saved.display });
+  Object.assign(layout, { size: saved.size, onTop: saved.onTop, fade: saved.fade, names: saved.names, notify: saved.notify, display: saved.display });
   savedAgents = saved.agents;
   askedAboutHooks = saved.askedAboutHooks;
 }
@@ -70,6 +71,7 @@ let collapsed = false;
 // killed), the worker is removed.
 const agentWatch = createAgentWatch();
 let tray = null;
+let shortcutsFailed = []; // shortcuts another app or macOS already owns
 
 // Used by both the menu-bar menu and the keyboard shortcut.
 function setScene(index) {
@@ -95,6 +97,16 @@ function applyLayout() {
   else mainWindow.setAlwaysOnTop(false);
 }
 
+// One alert per agent per half minute, so a chatty session cannot spam the notification center.
+const lastAlert = new Map();
+function alertIfWaiting(evt) {
+  if (evt.event !== 'Notification' || !layout.notify || !Notification.isSupported()) return;
+  const now = Date.now();
+  if (now - (lastAlert.get(evt.id) || 0) < 30000) return;
+  lastAlert.set(evt.id, now);
+  new Notification({ title: 'An agent needs you', body: evt.label ? `Waiting: ${evt.label}` : 'An agent is waiting for your input' }).show();
+}
+
 function setCollapsed(on) {
   collapsed = on;
   // Tell the page first so it swaps views before the window changes size.
@@ -105,6 +117,7 @@ function setCollapsed(on) {
 
 function setLayout(patch) {
   Object.assign(layout, patch);
+  if (mainWindow) mainWindow.webContents.send('names:set', layout.names);
   rememberSettings();
   applyLayout();
   if (tray) tray.rebuild();
@@ -122,7 +135,9 @@ function reapDeadAgents() {
 
 // Bring back agents from the last run that are still open, resting until they next act.
 function restoreAgents(win) {
-  for (const id of agentWatch.restore(savedAgents)) win.webContents.send('agent:event', { id, event: 'Stop', tool: null });
+  for (const id of agentWatch.restore(savedAgents)) {
+    win.webContents.send('agent:event', { id, event: 'Stop', tool: null, label: agentWatch.labelOf(id) });
+  }
   savedAgents = [];
   rememberSettings();
 }
@@ -198,10 +213,22 @@ function createWindow() {
   // Zoom is reset by a page load, so apply the saved layout once the page is up.
   win.webContents.on('did-finish-load', () => {
     win.webContents.send('island:collapsed', collapsed);
+    win.webContents.send('names:set', layout.names);
     applyLayout();
     if (savedAgents.length) restoreAgents(win);
   });
   setInterval(reapDeadAgents, 5000);
+  // The window ignores the mouse, so poll the cursor: over the island it fades out to show what is under it.
+  let peeking = false;
+  setInterval(() => {
+    const b = win.getBounds();
+    const p = screen.getCursorScreenPoint();
+    const over = layout.fade && !collapsed && p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height;
+    if (over !== peeking) {
+      peeking = over;
+      win.webContents.send('island:peek', over);
+    }
+  }, 120);
   // Follow monitors being plugged in, unplugged or rearranged.
   const onDisplaysChanged = () => {
     applyLayout();
@@ -213,17 +240,22 @@ function createWindow() {
   startBridge((evt) => {
     console.log(`[bridge] ${evt.event} ${evt.tool || ''} ${evt.id}`);
     if (agentWatch.note(evt)) rememberSettings();
+    evt.label = agentWatch.labelOf(evt.id); // session title, else the folder the session started in (not wherever it is now)
+    alertIfWaiting(evt);
     win.webContents.send('agent:event', evt);
   }, Number(process.env.AGENT_ISLAND_PORT) || undefined); // the override lets tests run beside a real island
 
   // Manual spawning for testing without a live agent.
-  globalShortcut.register('CommandOrControl+Shift+=', () => win.webContents.send('npc:add'));
-  globalShortcut.register('CommandOrControl+Shift+-', () => win.webContents.send('npc:remove'));
-  globalShortcut.register('CommandOrControl+Shift+]', () => setScene((sceneIndex + 1) % sceneNames.length));
-  globalShortcut.register('CommandOrControl+Shift+M', () => tray && tray.popUp());
-  // The way back when the island is hidden and the menu-bar icon is off-screen.
-  globalShortcut.register('CommandOrControl+Shift+H', () => setCollapsed(!collapsed));
-  globalShortcut.register('CommandOrControl+Shift+Q', () => app.quit());
+  shortcutsFailed = registerAll((accel, fn) => globalShortcut.register(accel, fn), {
+    add: () => win.webContents.send('npc:add'),
+    remove: () => win.webContents.send('npc:remove'),
+    scene: () => setScene((sceneIndex + 1) % sceneNames.length),
+    menu: () => tray && tray.popUp(),
+    // The way back when the island is hidden and the menu-bar icon is off-screen.
+    collapse: () => setCollapsed(!collapsed),
+    quit: () => app.quit(),
+  });
+  if (shortcutsFailed.length) console.error(`[shortcuts] not available: ${shortcutsFailed.join(' ')}`);
 }
 
 app.whenReady().then(() => {
@@ -254,6 +286,13 @@ app.whenReady().then(() => {
     getLayout: () => layout,
     setLayout,
     getSceneName: () => sceneNames[sceneIndex],
+    getShortcutsFailed: () => shortcutsFailed,
+    loginItem: {
+      // Only meaningful for the installed app: in development it would register the bare Electron binary.
+      available: app.isPackaged,
+      get: () => app.getLoginItemSettings().openAtLogin,
+      set: (on) => app.setLoginItemSettings({ openAtLogin: on }),
+    },
     getWindow: () => mainWindow,
   });
   offerConnect();

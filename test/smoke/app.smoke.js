@@ -34,13 +34,13 @@ async function until(fn, ms = 15000, what = 'condition') {
 function post(event) {
   const { pid, ...body } = event;
   return new Promise((resolve, reject) => {
-    const headers = pid ? { 'X-Agent-Pid': String(pid) } : {};
+    const headers = { 'Content-Type': 'application/json', ...(pid ? { 'X-Agent-Pid': String(pid) } : {}) };
     const req = http.request({ host: '127.0.0.1', port: BRIDGE_PORT, path: '/event', method: 'POST', headers }, (res) => {
       res.resume();
       res.on('end', () => resolve(res.statusCode));
     });
     req.on('error', reject);
-    req.end(JSON.stringify({ session_id: body.id, hook_event_name: body.event, tool_name: body.tool }));
+    req.end(JSON.stringify({ session_id: body.id, hook_event_name: body.event, tool_name: body.tool, cwd: body.cwd, transcript_path: body.transcript }));
   });
 }
 
@@ -146,6 +146,31 @@ test('the app starts, tracks agents through a session, and restores them after a
     assert.ok(agents.every((n) => n.station === 'desk'));
   });
 
+  await t.test('each agent is labeled with its session title, else the folder it started in', async () => {
+    assert.equal(await post({ id: 'sess-a', event: 'UserPromptSubmit', pid: a.pid, cwd: '/Users/someone/clients/proj-alpha' }), 204);
+    const tags = await until(async () => {
+      const found = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('.agent-name')].map((e) => e.textContent))`));
+      return found.length ? found : null;
+    }, 10000, 'a project name tag');
+    assert.deepEqual(tags, ['proj-alpha']);
+    // Later events from a subfolder must not rename it.
+    assert.equal(await post({ id: 'sess-a', event: 'UserPromptSubmit', pid: a.pid, cwd: '/Users/someone/clients/proj-alpha/src/api' }), 204);
+    await new Promise((r) => setTimeout(r, 400));
+    const after = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('.agent-name')].map((e) => e.textContent))`));
+    assert.deepEqual(after, ['proj-alpha']);
+    // A session title in the transcript, the one the terminal tab shows, takes over from the folder.
+    const projectsDir = path.join(home, '.claude', 'projects', '-Users-someone-clients-proj-alpha');
+    fs.mkdirSync(projectsDir, { recursive: true });
+    const transcript = path.join(projectsDir, 'sess-a.jsonl');
+    fs.writeFileSync(transcript, '{"type":"ai-title","aiTitle":"Low-cost fun app ideas"}\n');
+    assert.equal(await post({ id: 'sess-a', event: 'UserPromptSubmit', pid: a.pid, cwd: '/Users/someone/clients/proj-alpha', transcript }), 204);
+    const titled = await until(async () => {
+      const found = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('.agent-name')].map((e) => e.textContent))`));
+      return found[0] === 'Low-cost fun app ideas' ? found : null;
+    }, 10000, 'the session title tag');
+    assert.deepEqual(titled, ['Low-cost fun app ideas']);
+  });
+
   await t.test('a waiting agent faces you and keeps its desk', async () => {
     await post({ id: 'sess-a', event: 'Notification', pid: a.pid });
     const agents = await until(async () => {
@@ -181,7 +206,7 @@ test('the app starts, tracks agents through a session, and restores them after a
       const s = JSON.parse(fs.readFileSync(path.join(userData, 'settings.json'), 'utf8'));
       return s.agents.length === 1 && s;
     }, 5000, 'settings to record the one live agent');
-    assert.deepEqual(saved.agents, [{ id: 'sess-a', pid: a.pid }]);
+    assert.deepEqual(saved.agents, [{ id: 'sess-a', pid: a.pid, project: 'proj-alpha', title: 'Low-cost fun app ideas' }]);
 
     page.close();
     await stop(app);

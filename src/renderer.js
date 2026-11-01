@@ -57,6 +57,31 @@ function renderLabels() {
   }
 }
 
+// Project-name tags under each agent. Real DOM text stays crisp; positions follow the agents every frame.
+let namesOn = true;
+const nameTags = new Map(); // npc id -> element
+function syncNames() {
+  const live = new Set();
+  for (const n of namesOn ? npcs : []) {
+    if (!n.label) continue;
+    live.add(n.id);
+    let el = nameTags.get(n.id);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'agent-name';
+      document.getElementById('names').append(el);
+      nameTags.set(n.id, el);
+    }
+    if (el.textContent !== n.label) el.textContent = n.label;
+    el.style.transform = `translateX(${Math.round((n.x + 3) * SCALE)}px) translateX(-50%)`;
+  }
+  for (const [id, el] of nameTags) {
+    if (live.has(id)) continue;
+    el.remove();
+    nameTags.delete(id);
+  }
+}
+
 function applyScene(next) {
   scene = next;
   renderLabels();
@@ -117,6 +142,7 @@ function onAgentEvent(evt) {
   }
   if (event === 'SessionEnd') return removeNpc(id);
   const npc = npcs.find((n) => n.sessionId === id) || addNpc(id);
+  if (evt.label) npc.label = evt.label;
   Behavior.applyAgentEvent(npc, evt, scene);
 }
 
@@ -283,7 +309,26 @@ function drawNpc(n, t, walking, seated) {
   }
 }
 
+// Redraw only as fast as the scene needs: full rate while someone walks, a slow idle rate otherwise,
+// and almost nothing while collapsed. An always-on app has to be quiet on the CPU and battery.
+const FRAME_MS = { walking: 33, idle: 66, collapsed: 250 };
+let lastDraw = -Infinity;
+let wasWalking = true;
+
+// Between slow frames a timer sleeps instead of waking at 60Hz just to skip the draw.
+function nextFrame(ms) {
+  if (ms > 40) setTimeout(() => requestAnimationFrame(tick), ms - 20);
+  else requestAnimationFrame(tick);
+}
+
 function tick(t) {
+  const collapsed = document.body.classList.contains('collapsed');
+  const wait = collapsed ? FRAME_MS.collapsed : wasWalking ? FRAME_MS.walking : FRAME_MS.idle;
+  if (t - lastDraw < wait - 4) return nextFrame(0);
+  const frames = Math.min(4, (t - lastDraw) / 16.7); // keeps walking speed the same at any frame rate
+  lastDraw = t;
+  wasWalking = false;
+  if (collapsed) return nextFrame(FRAME_MS.collapsed);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (scene) {
     drawBackground(t);
@@ -294,15 +339,17 @@ function tick(t) {
       const dx = spot.x - n.x;
       const walking = Math.abs(dx) > 1;
       if (walking) {
+        wasWalking = true;
         n.dir = dx > 0 ? 1 : -1;
-        n.x += Math.sign(dx) * Math.min(0.9, Math.abs(dx));
+        n.x += Math.sign(dx) * Math.min(0.9 * (Number.isFinite(frames) ? frames : 1), Math.abs(dx));
       }
       drawNpc(n, t, walking, spot.seated);
     }
 
     drawFurniture('front', t);
   }
-  requestAnimationFrame(tick);
+  syncNames();
+  nextFrame(wasWalking ? FRAME_MS.walking : FRAME_MS.idle);
 }
 
 // The window ignores the mouse; it only catches clicks while the pointer is over the Menu button.
@@ -313,6 +360,11 @@ menuCta.addEventListener('click', () => window.island.openMenu());
 
 window.island.onAdd(() => addNpc());
 window.island.onRemove(() => removeNpc());
+window.island.onPeek((on) => document.body.classList.toggle('peek', on));
+window.island.onNames((on) => {
+  namesOn = on;
+  syncNames();
+});
 window.island.onCollapsed((on) => document.body.classList.toggle('collapsed', on));
 const showCta = document.getElementById('show-cta');
 showCta.addEventListener('mouseenter', () => window.island.setClickable(true));

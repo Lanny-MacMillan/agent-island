@@ -62,7 +62,7 @@ function displayItems(getLayout, setLayout) {
 }
 
 // The menu as plain data so it can be rebuilt whenever the scene or visibility changes.
-function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabels, getSceneName, getLayout, setLayout, isCollapsed, setCollapsed, hooksInstalled, connectClaude, disconnectClaude, getWindow, rebuild }) {
+function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabels, getSceneName, getLayout, setLayout, isCollapsed, setCollapsed, hooksInstalled, connectClaude, disconnectClaude, getWindow, getShortcutsFailed, loginItem, rebuild }) {
   return [
     { label: 'Agent Island', enabled: false },
     { type: 'separator' },
@@ -91,12 +91,26 @@ function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabe
       checked: getLayout().onTop,
       click: (item) => setLayout({ onTop: item.checked }),
     },
+    {
+      label: 'Fade on Hover',
+      type: 'checkbox',
+      checked: getLayout().fade,
+      click: (item) => setLayout({ fade: item.checked }),
+    },
+    { label: 'Show Project Names', type: 'checkbox', checked: getLayout().names, click: (item) => setLayout({ names: item.checked }) },
+    { label: 'Notify When an Agent Needs Me', type: 'checkbox', checked: getLayout().notify, click: (item) => setLayout({ notify: item.checked }) },
     { label: 'Show Station Labels', type: 'checkbox', checked: getLabels(), click: (item) => setLabels(item.checked) },
     { label: 'Station Guide…', click: () => showGuide(getSceneName()) },
     {
       label: (isCollapsed() ? 'Show Island' : 'Collapse Island') + '  (⇧⌘H)',
       click: () => setCollapsed(!isCollapsed()),
     },
+    ...(loginItem && loginItem.available
+      ? [{ label: 'Open at Login', type: 'checkbox', checked: loginItem.get(), click: (item) => loginItem.set(item.checked) }]
+      : []),
+    ...(getShortcutsFailed && getShortcutsFailed().length
+      ? [{ label: `Shortcut unavailable (used by another app): ${getShortcutsFailed().join(' ')}`, enabled: false }]
+      : []),
     { type: 'separator' },
     hooksInstalled()
       ? { label: 'Disconnect Claude Code', click: disconnectClaude }
