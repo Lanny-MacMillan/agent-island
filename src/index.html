@@ -17,7 +17,7 @@
       }
       body.collapsed #names { display: none; }
       #names { transition: opacity 0.18s; }
-      body.peek:not(.collapsed) #names { opacity: 0.35; }
+      body.peek:not(.collapsed) #names { opacity: 0.5; }
       .label {
         position: absolute; bottom: 2px; transform: translateX(-50%); padding: 1px 7px;
         font: 700 10px -apple-system, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase;
@@ -39,7 +39,7 @@
       }
       #show-cta:hover { background: rgba(40, 44, 60, 0.95); }
       canvas, #labels { transition: opacity 0.18s; }
-      body.peek:not(.collapsed) canvas, body.peek:not(.collapsed) #labels { opacity: 0.35; }
+      body.peek:not(.collapsed) canvas, body.peek:not(.collapsed) #labels { opacity: 0.5; }
       body.collapsed canvas, body.collapsed #labels, body.collapsed #menu-cta { display: none; }
       body.collapsed #show-cta { display: flex; }
       #menu-cta:hover { opacity: 1; background: rgba(20, 22, 30, 0.85); }
