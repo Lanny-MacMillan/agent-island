@@ -26,6 +26,7 @@ const TITLE_EVENTS = new Set(['SessionStart', 'UserPromptSubmit', 'Stop', 'Notif
 const path = require('path');
 const { readTitle } = require('./title');
 const { normalizeEvent, normalizeTool } = require('./normalize');
+const { kindOf } = require('./kinds');
 const text = (v) => (typeof v === 'string' && v.length <= MAX_FIELD ? v : null);
 
 // Browsers can be pointed at 127.0.0.1 by any web page, so the hook's curl is told apart from a page:
@@ -65,12 +66,13 @@ function startBridge(onEvent, port = PORT) {
         const transcript = typeof parsed.transcript_path === 'string' && parsed.transcript_path.length <= 1024 ? parsed.transcript_path : null;
         const project = text(parsed.cwd) ? path.basename(parsed.cwd) || null : null;
         const rawPid = Number(req.headers['x-agent-pid']);
+        const kind = kindOf(req.headers['x-agent-kind']); // only known agents; anything else is Claude Code
         res.writeHead(204).end();
         if (session_id && hook_event_name) {
           resolveAgentPid(rawPid).then(async (pid) => {
             // Reading the transcript tail on every tool call would be wasteful; the title only changes between turns.
             const title = TITLE_EVENTS.has(hook_event_name) ? await readTitle(transcript) : null;
-            onEvent({ id: session_id, event: hook_event_name, tool: tool_name || null, project, title, pid });
+            onEvent({ id: session_id, event: hook_event_name, tool: tool_name || null, project, title, kind, pid });
           });
         }
       } catch {

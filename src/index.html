@@ -15,6 +15,11 @@
         font: 600 10px -apple-system, system-ui, sans-serif; white-space: nowrap; color: #fff;
         background: rgba(20, 22, 30, 0.65); border-radius: 3px;
       }
+      /* A small letter badge (C, X, G) when more than one kind of agent is on the island. */
+      .agent-name[data-badge]::before {
+        content: attr(data-badge); display: inline-block; min-width: 11px; margin: 0 4px 0 -2px; text-align: center;
+        font-weight: 800; font-size: 9px; line-height: 12px; color: #fff; border-radius: 2px; background: var(--kind, #888);
+      }
       body.collapsed #names { display: none; }
       #names { transition: opacity 0.18s; }
       body.peek:not(.collapsed) #names { opacity: 0.5; }
@@ -54,6 +59,7 @@
     <script src="slots.js"></script>
     <script src="behavior.js"></script>
     <script src="tags.js"></script>
+    <script src="kinds.js"></script>
     <script src="artwork.js"></script>
     <script src="characters.js"></script>
     <script src="renderer.js"></script>

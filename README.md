@@ -70,6 +70,8 @@ Anything else that can POST `{session_id, hook_event_name, tool_name}` as JSON t
 
 Each worker has a tag under it with the **session title** Claude Code shows on your terminal tab. Until a title exists it shows the folder the session started in.
 
+When agents from more than one tool are on the island, each tag also gets a small letter badge: **C** for Claude Code, **X** for Codex, **G** for Gemini CLI. With only one tool running there are no badges. Hooks identify themselves with an `X-Agent-Kind` header; one without it is Claude Code.
+
 Choose **Station Guide…** from the menu to see this list for the scene you are in, or turn on **Show Station Labels** to print the names on the floor.
 
 ## Controls

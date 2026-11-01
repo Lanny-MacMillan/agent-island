@@ -183,3 +183,41 @@ test('Gemini: an invalid settings file is never overwritten', () => {
     assert.equal(fs.readFileSync(gemini.settingsPath(), 'utf8'), '{ not json');
   });
 });
+
+// The kind header: Codex and Gemini identify themselves, Claude Code's command must not change.
+test('Claude Code\'s hook command is exactly what it was, so installed hooks keep matching', () => {
+  withHome(undefined, (h) => {
+    const command = h.previewHooks().hooks.Stop[0].hooks[0].command;
+    assert.equal(
+      command,
+      `curl -s -m 1 -X POST -H 'Content-Type: application/json' -H "X-Agent-Pid: $PPID" --data-binary @- http://127.0.0.1:4747/event >/dev/null 2>&1 || true`
+    );
+    assert.doesNotMatch(command, /X-Agent-Kind/);
+  });
+});
+
+test('Codex and Gemini hooks say which agent they are', () => {
+  withHome(undefined, (h) => {
+    const codex = h.codex.previewHooks().hooks.PreToolUse[0].hooks[0].command;
+    const gemini = h.gemini.previewHooks().hooks.BeforeTool[0].hooks[0].command;
+    assert.match(codex, /-H 'X-Agent-Kind: codex'/);
+    assert.match(gemini, /-H 'X-Agent-Kind: gemini'/);
+    assert.match(codex, /X-Agent-Pid/);
+    assert.ok(gemini.endsWith("; echo '{}'"), 'Gemini still answers {}');
+  });
+});
+
+test('hooks installed before the kind header existed are replaced, not duplicated', () => {
+  withHome(undefined, (h) => {
+    const { codex } = h;
+    fs.mkdirSync(path.dirname(codex.settingsPath()), { recursive: true });
+    const old = `curl -s -m 1 -X POST -H 'Content-Type: application/json' -H "X-Agent-Pid: $PPID" --data-binary @- http://127.0.0.1:4747/event >/dev/null 2>&1 || true`;
+    fs.writeFileSync(codex.settingsPath(), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: old }] }] } }));
+    assert.equal(codex.hooksInstalled(), false, 'the old command no longer counts as connected');
+    codex.installHooks();
+    const stop = JSON.parse(fs.readFileSync(codex.settingsPath(), 'utf8')).hooks.Stop;
+    assert.equal(stop.length, 1);
+    assert.match(stop[0].hooks[0].command, /X-Agent-Kind: codex/);
+    assert.equal(codex.hooksInstalled(), true);
+  });
+});

@@ -65,6 +65,7 @@ const nameTags = new Map(); // npc id -> element
 function syncNames() {
   const live = new Set();
   const shown = [];
+  const badges = Kinds.showBadges(npcs.map((n) => n.kind));
   for (const n of namesOn ? npcs : []) {
     if (!n.label) continue;
     live.add(n.id);
@@ -75,8 +76,24 @@ function syncNames() {
       document.getElementById('names').append(el);
       nameTags.set(n.id, el);
     }
+    const badge = badges && n.kind ? n.kind : '';
+    // The badge is a CSS ::before, so the tag's text stays just the label.
+    if (el._badge !== badge) {
+      el._badge = badge;
+      if (badge) {
+        el.dataset.badge = Kinds.KINDS[badge].badge;
+        el.style.setProperty('--kind', Kinds.KINDS[badge].color);
+      } else {
+        delete el.dataset.badge;
+        el.style.removeProperty('--kind');
+      }
+      el._width = null; // the badge changes the tag's width, so measure it again
+    }
     if (el.textContent !== n.label) {
       el.textContent = n.label;
+      el._width = null;
+    }
+    if (el._width == null) {
       el.style.maxWidth = 'none'; // measure the full text once; the layout below decides how much to show
       el._width = el.offsetWidth;
       el._cap = null;
@@ -161,6 +178,7 @@ function onAgentEvent(evt) {
   if (event === 'SessionEnd') return removeNpc(id);
   const npc = npcs.find((n) => n.sessionId === id) || addNpc(id);
   if (evt.label) npc.label = evt.label;
+  if (Kinds.isKind(evt.kind)) npc.kind = evt.kind;
   Behavior.applyAgentEvent(npc, evt, scene);
 }
 

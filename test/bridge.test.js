@@ -35,7 +35,7 @@ test('a hook event is accepted and reported', async () => {
     const status = await post(port, JSON.stringify({ session_id: 's1', hook_event_name: 'PreToolUse', tool_name: 'Bash' }));
     assert.equal(status, 204);
     await until(() => events.length);
-    assert.deepEqual(events[0], { id: 's1', event: 'PreToolUse', tool: 'Bash', project: null, title: null, pid: null });
+    assert.deepEqual(events[0], { id: 's1', event: 'PreToolUse', tool: 'Bash', project: null, title: null, kind: 'claude', pid: null });
   });
 });
 
@@ -170,5 +170,21 @@ test('a Gemini CLI payload is translated: BeforeAgent, BeforeTool, AfterAgent', 
     const summary = events.map((e) => [e.event, e.tool]).sort((a, b) => a[0].localeCompare(b[0]));
     assert.deepEqual(summary, [['PreToolUse', 'Bash'], ['Stop', null], ['UserPromptSubmit', null]]);
     assert.ok(events.every((e) => e.id === 'gm' && e.project === 'proj'));
+  });
+});
+
+test('the agent kind comes from X-Agent-Kind; no header, or anything unknown, means Claude Code', async () => {
+  await withBridge(async (port, events) => {
+    const body = (id) => JSON.stringify({ session_id: id, hook_event_name: 'Stop' });
+    await post(port, body('none'));
+    await post(port, body('cx'), { 'X-Agent-Kind': 'codex' });
+    await post(port, body('gm'), { 'X-Agent-Kind': 'gemini' });
+    await post(port, body('odd'), { 'X-Agent-Kind': 'cursor' });
+    await post(port, body('proto'), { 'X-Agent-Kind': 'constructor' });
+    await post(port, body('loud'), { 'X-Agent-Kind': 'CODEX' });
+    await post(port, body('two'), { 'X-Agent-Kind': 'codex, gemini' });
+    await until(() => events.length === 7);
+    const kinds = Object.fromEntries(events.map((e) => [e.id, e.kind]));
+    assert.deepEqual(kinds, { none: 'claude', cx: 'codex', gm: 'gemini', odd: 'claude', proto: 'claude', loud: 'claude', two: 'claude' });
   });
 });
