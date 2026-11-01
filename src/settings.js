@@ -9,7 +9,7 @@ const defaults = () => ({
   onTop: true,
   names: true, // project name under each agent
   notify: true, // a notification when an agent is waiting on the user
-  fade: true, // fade out while the pointer is over the island so what is underneath can be read
+  fade: false, // opt-in: fade out while the pointer is over the island so what is underneath can be read
   display: null,
   askedAboutHooks: false,
   agents: [],

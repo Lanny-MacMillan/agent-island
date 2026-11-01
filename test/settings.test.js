@@ -25,7 +25,7 @@ test('valid saved values are kept', () => {
     stationLabels: true,
     size: 'small',
     onTop: false,
-    fade: false,
+    fade: true,
     names: false,
     notify: false,
     display: 7,
@@ -77,9 +77,9 @@ test('serializing fills in missing fields from the defaults', () => {
   assert.deepEqual(Object.keys(out).sort(), Object.keys(defaults()).sort());
 });
 
-test('fade defaults on, is remembered, and ignores non-booleans', () => {
-  assert.equal(defaults().fade, true);
-  assert.equal(parse({ fade: false }).fade, false);
-  assert.equal(parse({ fade: 'no' }).fade, true);
-  assert.equal(parse(serializeSettings({ ...defaults(), fade: false })).fade, false);
+test('fade defaults off, is remembered, and ignores non-booleans', () => {
+  assert.equal(defaults().fade, false);
+  assert.equal(parse({ fade: true }).fade, true);
+  assert.equal(parse({ fade: 'yes' }).fade, false);
+  assert.equal(parse(serializeSettings({ ...defaults(), fade: true })).fade, true);
 });

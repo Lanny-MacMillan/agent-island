@@ -92,7 +92,7 @@ function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabe
       click: (item) => setLayout({ onTop: item.checked }),
     },
     {
-      label: 'Fade When Pointer Is Over It',
+      label: 'Fade on Hover',
       type: 'checkbox',
       checked: getLayout().fade,
       click: (item) => setLayout({ fade: item.checked }),

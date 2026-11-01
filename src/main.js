@@ -29,7 +29,7 @@ const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 let showLabels = false; // off by default; the plates are an opt-in aid from the tray menu
 
 // How big the island is, where it sits, and whether other windows can cover it.
-const layout = { size: 'large', onTop: true, fade: true, names: true, notify: true, display: null };
+const layout = { size: 'large', onTop: true, fade: false, names: true, notify: true, display: null };
 
 // Agents seen last run (session id + pid), restored on launch if their process is still alive.
 let savedAgents = [];
