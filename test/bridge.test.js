@@ -159,3 +159,16 @@ test('a Codex payload is translated: approval request is a Notification, apply_p
     assert.equal(by('PreToolUse').tool, 'Write');
   });
 });
+
+test('a Gemini CLI payload is translated: BeforeAgent, BeforeTool, AfterAgent', async () => {
+  await withBridge(async (port, events) => {
+    const base = { session_id: 'gm', cwd: '/w/proj', transcript_path: '/w/.gemini/chat.json', timestamp: '2026-01-01T00:00:00Z' };
+    await post(port, JSON.stringify({ ...base, hook_event_name: 'BeforeAgent', prompt: 'hi' }));
+    await post(port, JSON.stringify({ ...base, hook_event_name: 'BeforeTool', tool_name: 'run_shell_command', tool_input: { command: 'ls' } }));
+    await post(port, JSON.stringify({ ...base, hook_event_name: 'AfterAgent', prompt_response: 'done' }));
+    await until(() => events.length === 3);
+    const summary = events.map((e) => [e.event, e.tool]).sort((a, b) => a[0].localeCompare(b[0]));
+    assert.deepEqual(summary, [['PreToolUse', 'Bash'], ['Stop', null], ['UserPromptSubmit', null]]);
+    assert.ok(events.every((e) => e.id === 'gm' && e.project === 'proj'));
+  });
+});

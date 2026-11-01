@@ -62,7 +62,7 @@ function displayItems(getLayout, setLayout) {
 }
 
 // The menu as plain data so it can be rebuilt whenever the scene or visibility changes.
-function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabels, getSceneName, getLayout, setLayout, isCollapsed, setCollapsed, hooksInstalled, connectClaude, disconnectClaude, codexInstalled, connectCodex, disconnectCodex, getWindow, getShortcutsFailed, loginItem, rebuild }) {
+function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabels, getSceneName, getLayout, setLayout, isCollapsed, setCollapsed, hooksInstalled, connectClaude, disconnectClaude, codexInstalled, connectCodex, disconnectCodex, geminiInstalled, connectGemini, disconnectGemini, getWindow, getShortcutsFailed, loginItem, rebuild }) {
   return [
     { label: 'Agent Island', enabled: false },
     { type: 'separator' },
@@ -118,6 +118,9 @@ function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabe
     codexInstalled()
       ? { label: 'Disconnect Codex', click: disconnectCodex }
       : { label: 'Connect to Codex…', click: connectCodex },
+    geminiInstalled()
+      ? { label: 'Disconnect Gemini CLI', click: disconnectGemini }
+      : { label: 'Connect to Gemini CLI…', click: connectGemini },
     { label: 'About Agent Island…', click: showAbout },
     { label: 'Quit Agent Island', click: () => app.quit() },
   ];
