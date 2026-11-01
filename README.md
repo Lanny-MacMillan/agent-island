@@ -1,0 +1,141 @@
+<p align="center">
+  <img src="docs/images/logo.svg" width="260" alt="Pixel-art island with a palm tree, a desk with a monitor, and a small worker">
+</p>
+
+<h1 align="center">Agent Island</h1>
+
+<p align="center">
+  A tiny pixel office docked to the bottom of your screen, with one worker for every AI agent you have running.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Lanny-MacMillan/agent-island/actions/workflows/ci.yml"><img src="https://github.com/Lanny-MacMillan/agent-island/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/island-no-art.png" alt="The island in its built-in drawn style: desks with monitors, a copier, a bookshelf, a server rack, a whiteboard and a couch, with small workers in each spot">
+  <br>
+  <sub>The built-in drawn look, which needs no art pack. See <a href="#art">Art</a> for the full pixel-art version.</sub>
+</p>
+
+Run a few coding agents at once and it gets hard to tell which one is busy, which one is done, and which one has been waiting on you. Agent Island turns that into something you can read at a glance from the corner of your eye:
+
+- An agent that is **thinking** sits at a desk. One **writing** files walks to the copier, one **reading** goes to the library, one **running commands** stands at the server rack, and one **searching the web** goes to the whiteboard.
+- An agent that **finished** relaxes on the couch and, with the art pack, falls asleep if it stays idle.
+- An agent that **needs you** turns to face you and shows a **!**, and you get a notification that names it.
+- Close a terminal and its worker disappears.
+
+The island is click-through, so it never gets in the way of the windows under it.
+
+## Install
+
+You need macOS and Node 22 or newer.
+
+```sh
+git clone https://github.com/Lanny-MacMillan/agent-island.git
+cd agent-island
+npm install
+npm start
+```
+
+The island appears along the bottom of your main display, with a menu-bar icon and a small **Menu** button in its corner. The first time it starts, it asks whether to connect to Claude Code.
+
+## Connect to Claude Code
+
+Agent Island learns what your agents are doing from Claude Code hooks. Click **Connect** in the first-run dialog, or choose **Connect to Claude Code…** from the menu at any time. That is all the setup there is.
+
+What it changes:
+
+- It adds six small hooks (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `Notification`, `Stop`, `SessionEnd`) to `~/.claude/settings.json`.
+- It saves a timestamped backup of that file first, keeps any hooks you already have, and refuses to touch a settings file it cannot parse.
+- **Disconnect Claude Code** in the menu removes exactly what it added.
+
+Sessions that were already open when you connected may need a restart before their hooks fire. Prefer to do it by hand? `node scripts/install-hooks.js` prints the hooks, and `--write` merges them.
+
+Only Claude Code is supported today. Anything that can POST `{session_id, hook_event_name, tool_name}` as JSON to the local bridge can drive a worker, so other agents can be added.
+
+## What you will see
+
+| Where | Meaning |
+|---|---|
+| Desk | Thinking and planning |
+| Copier | Writing files |
+| Library | Reading and searching code |
+| Server rack | Running commands |
+| Whiteboard | Web lookups |
+| Meeting table | Handing work to sub-agents |
+| Couch | Finished, or waiting for your next prompt |
+
+Each worker has a tag under it with the **session title** Claude Code shows on your terminal tab. Until a title exists it shows the folder the session started in.
+
+Choose **Station Guide…** from the menu to see this list for the scene you are in, or turn on **Show Station Labels** to print the names on the floor.
+
+## Controls
+
+Everything is in the menu-bar menu, which you can also open with the **Menu** button on the island.
+
+| Setting | What it does |
+|---|---|
+| Scene | Switch between 18 scenes |
+| Size | Large, medium or small. The island always spans the full width and scales its height |
+| Display | Choose which monitor it sits on |
+| Stay on Top of Windows | Keep the island above your windows, or let windows cover it |
+| Fade on Hover | Fade the island while your pointer is over it, so you can read what is underneath. Off by default |
+| Show Project Names | The tag under each worker |
+| Notify When an Agent Needs Me | A notification, at most one per agent every 30 seconds |
+| Open at Login | Available in a packaged build |
+| Collapse Island | Shrink to a small **Show Island** button |
+
+Global shortcuts:
+
+| Keys | Action |
+|---|---|
+| ⇧⌘H | Collapse or show the island |
+| ⇧⌘M | Open the menu at the cursor |
+| ⇧⌘] | Next scene |
+| ⇧⌘= / ⇧⌘− | Add or remove a test worker |
+| ⇧⌘Q | Quit |
+
+If another app already owns one of these, the menu says which shortcut is unavailable. Your choices are saved in `~/Library/Application Support/agent-island/settings.json`.
+
+## Scenes
+
+Classic Office, Art Studio, Basement Game Room, Birthday Party, Cafe, Christmas, Clothing Store, Fishing Lodge, Grocery Store, Gym, Halloween, Hospital, Ice Cream Parlor, Japanese Room, Museum, Music Room, Police Station and Space Station.
+
+A scene is one JSON file in [`scenes/`](scenes), and a new one can extend an existing scene, recolor it and add furniture in a few lines. The format is in [`scenes/README.md`](scenes/README.md). You can preview a scene offscreen with `npx electron scripts/snapshot.js <outDir> <scene>`.
+
+## Art
+
+The full-color look uses the **Modern Interiors** pixel art by [LimeZu](https://limezu.itch.io/moderninteriors). That art is licensed for use inside an app but **not for redistribution**, so it is not in this repository and never will be. Without it, the app still runs with the simple drawn look in the image at the top.
+
+To use it, buy the pack and unzip it to `assets/modern-interiors/`. The folder is git-ignored and CI fails if any of it is tracked. The details are in [`docs/ASSETS.md`](docs/ASSETS.md). The pixel art in this README (the logo and diagram) is original.
+
+## How it works
+
+<p align="center">
+  <img src="docs/images/how-it-works.svg" width="880" alt="Claude Code hooks send events to a local bridge, which moves one worker per agent around the island">
+</p>
+
+- **The bridge** is a small HTTP server on `127.0.0.1:4747`. It turns away web pages (requests with an `Origin`, a foreign `Host`, or the wrong content type), caps request size, and drops oversized fields. It keeps only the event name, the tool name, the session id, the agent's process id, and the folder name of the working directory. It never keeps the full path or your prompt text.
+- **Agent processes** are found by walking up from the hook's shell to the agent itself, and are checked every five seconds. When one exits, its worker is removed, with no SessionEnd needed. Agents still running when the island restarts come back resting.
+- **Session titles** come from the end of the session's transcript under `~/.claude/projects`. The bridge opens only `.jsonl` files inside that folder, reads only the tail, and only on turn events.
+- **Everything is local.** There are no accounts, no telemetry and no outside network calls.
+
+## Development
+
+```sh
+npm test            # unit tests, no dependencies beyond Node's built-in runner
+npm run test:smoke  # launches the real Electron app and drives it over a debug socket
+```
+
+CI runs the unit tests on macOS and Ubuntu with Node 22 and 24, runs the smoke test on macOS, and checks that no art from the pack is tracked.
+
+The code is split so the logic is testable without a window: `slots.js` and `behavior.js` decide where each agent stands, `layout.js`, `settings.js`, `agents.js`, `shortcuts.js` and `title.js` hold the rest of the logic, `bridge.js` and `hooks.js` talk to Claude Code, and `renderer.js` only draws.
+
+## Status
+
+A work in progress, macOS only for now. The hook command uses `curl` and `ps`, and the dock and menu-bar behavior is built for macOS. It is unsigned, so a downloaded build would need a signing and notarization step before it can be shared. Issues and ideas are welcome.
+
+## License
+
+No license has been chosen yet, so all rights are reserved for now. The art from LimeZu is covered by its own license, described above.

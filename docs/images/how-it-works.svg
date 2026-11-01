@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" role="img" aria-label="Claude Code hooks send events to a local bridge, which moves one worker per agent around the island">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; }
+    .title { font-size: 20px; font-weight: 700; fill: #ffffff; }
+    .body { font-size: 14px; fill: #e9ecf5; }
+    .note { font-size: 13px; fill: #8b93a7; }
+    .box { fill: #2b2d42; stroke: #4a4f6e; stroke-width: 2; }
+    .accent { fill: #3f8fd2; }
+    .arrow { stroke: #8b93a7; stroke-width: 3; fill: none; }
+  </style>
+  <rect class="box" x="10" y="40" width="250" height="190" rx="10"/>
+  <rect class="accent" x="10" y="40" width="250" height="6" rx="3"/>
+  <text class="title" x="30" y="82">Claude Code</text>
+  <text class="body" x="30" y="114">Your terminal sessions.</text>
+  <text class="body" x="30" y="140">Small hooks fire when you</text>
+  <text class="body" x="30" y="160">prompt, when a tool runs,</text>
+  <text class="body" x="30" y="180">when it stops, and when it</text>
+  <text class="body" x="30" y="200">needs you.</text>
+
+  <path class="arrow" d="M268 135 H330"/><path class="arrow" d="M322 126 L332 135 L322 144"/>
+  <text class="note" x="270" y="112">POST</text>
+  <text class="note" x="270" y="170">127.0.0.1</text>
+  <text class="note" x="270" y="188">only</text>
+
+  <rect class="box" x="340" y="40" width="250" height="190" rx="10"/>
+  <rect class="accent" x="340" y="40" width="250" height="6" rx="3"/>
+  <text class="title" x="360" y="82">Local bridge</text>
+  <text class="body" x="360" y="114">Turns away web pages and</text>
+  <text class="body" x="360" y="134">malformed requests.</text>
+  <text class="body" x="360" y="160">Finds the agent's process</text>
+  <text class="body" x="360" y="180">and reads its tab title,</text>
+  <text class="body" x="360" y="200">so closed terminals clear.</text>
+
+  <path class="arrow" d="M598 135 H660"/><path class="arrow" d="M652 126 L662 135 L652 144"/>
+
+  <rect class="box" x="670" y="40" width="200" height="190" rx="10"/>
+  <rect class="accent" x="670" y="40" width="200" height="6" rx="3"/>
+  <text class="title" x="690" y="82">The island</text>
+  <text class="body" x="690" y="108">One worker per agent.</text>
+  <text class="body" x="690" y="134">Thinking: at a desk</text>
+  <text class="body" x="690" y="154">Writing: at the copier</text>
+  <text class="body" x="690" y="174">Reading: in the library</text>
+  <text class="body" x="690" y="194">Commands: server rack</text>
+  <text class="body" x="690" y="214">Done: on the couch</text>
+
+  <text class="note" x="10" y="270">Everything stays on your machine: no accounts, no telemetry, no outside network calls.</text>
+</svg>
