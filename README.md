@@ -48,6 +48,12 @@ Choose **Connect to Codex…** from the menu. It writes the same kind of hooks t
 
 Codex workers work like Claude Code's: thinking at a desk, `apply_patch` at the copier, commands at the server rack, and an approval request turns the worker to face you. Codex has no session titles, so its tag shows the folder. Codex's built-in web search is not hookable, so it never visits the whiteboard. From a terminal, `node scripts/install-hooks.js --codex` previews the hooks and `--write` merges them.
 
+### Connect to Gemini CLI
+
+Choose **Connect to Gemini CLI…** from the menu. It adds hooks to `~/.gemini/settings.json` (backed up first, everything else in the file kept) and **Disconnect Gemini CLI** removes them. Gemini's hooks are an experimental feature, so if workers do not appear, check that hooks are enabled in Gemini CLI's own settings and restart the session. `node scripts/install-hooks.js --gemini` previews the hooks and `--write` merges them.
+
+Gemini's tools map to the same stations: shell commands at the server rack, `write_file` at the copier, reads and searches at the library, web lookups at the whiteboard. Gemini has no session titles here, so its tag shows the folder.
+
 Anything else that can POST `{session_id, hook_event_name, tool_name}` as JSON to the local bridge can also drive a worker.
 
 ## What you will see
