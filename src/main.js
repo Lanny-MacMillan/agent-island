@@ -10,6 +10,7 @@ const { createAgentWatch } = require('./agents');
 const { DOCK_HEIGHT, pickDisplay, dockLayout } = require('./layout');
 const { parseSettings, serializeSettings } = require('./settings');
 const { registerAll } = require('./shortcuts');
+const { alive, whenAlive } = require('./alive');
 
 // Only scenes that load and validate are offered; a broken scene file is logged, not fatal.
 const sceneNames = listScenes().filter((name) => {
@@ -65,6 +66,8 @@ function rememberSettings() {
 const targetDisplay = () => pickDisplay(screen.getAllDisplays(), screen.getPrimaryDisplay(), layout.display);
 
 let mainWindow = null;
+// Sends to the page unless the window is already gone.
+const send = (channel, ...args) => alive(mainWindow) && mainWindow.webContents.send(channel, ...args);
 // Collapsed: the island shrinks to a small "Show Island" pill instead of vanishing.
 let collapsed = false;
 // Agents whose process we can watch: when it exits without a SessionEnd (terminal closed, process
@@ -77,19 +80,19 @@ let shortcutsFailed = []; // shortcuts another app or macOS already owns
 function setScene(index) {
   sceneIndex = index;
   rememberSettings();
-  mainWindow.webContents.send('scene:set', loadScene(sceneNames[sceneIndex]));
+  send('scene:set', loadScene(sceneNames[sceneIndex]));
   if (tray) tray.rebuild();
 }
 
 function setLabels(on) {
   showLabels = on;
   rememberSettings();
-  mainWindow.webContents.send('labels:set', showLabels);
+  send('labels:set', showLabels);
   if (tray) tray.rebuild();
 }
 
 function applyLayout() {
-  if (!mainWindow) return;
+  if (!alive(mainWindow)) return;
   const { zoom, bounds, alwaysOnTop } = dockLayout(targetDisplay().workArea, { ...layout, collapsed });
   mainWindow.webContents.setZoomFactor(zoom);
   mainWindow.setBounds(bounds);
@@ -110,26 +113,27 @@ function alertIfWaiting(evt) {
 function setCollapsed(on) {
   collapsed = on;
   // Tell the page first so it swaps views before the window changes size.
-  mainWindow.webContents.send('island:collapsed', on);
+  send('island:collapsed', on);
   applyLayout();
   if (tray) tray.rebuild();
 }
 
 function setLayout(patch) {
   Object.assign(layout, patch);
-  if (mainWindow) mainWindow.webContents.send('names:set', layout.names);
+  send('names:set', layout.names);
   rememberSettings();
   applyLayout();
   if (tray) tray.rebuild();
 }
 
 function reapDeadAgents() {
+  if (!alive(mainWindow)) return;
   const gone = agentWatch.reap();
   if (!gone.length) return;
   rememberSettings();
   for (const { id, pid } of gone) {
     console.log(`[bridge] process ${pid} gone, removing ${id}`);
-    mainWindow.webContents.send('agent:event', { id, event: 'SessionEnd', tool: null });
+    send('agent:event', { id, event: 'SessionEnd', tool: null });
   }
 }
 
@@ -217,10 +221,10 @@ function createWindow() {
     applyLayout();
     if (savedAgents.length) restoreAgents(win);
   });
-  setInterval(reapDeadAgents, 5000);
+  const reapTimer = setInterval(reapDeadAgents, 5000);
   // The window ignores the mouse, so poll the cursor: over the island it fades out to show what is under it.
   let peeking = false;
-  setInterval(() => {
+  const peekTimer = setInterval(whenAlive(win, () => {
     const b = win.getBounds();
     const p = screen.getCursorScreenPoint();
     const over = layout.fade && !collapsed && p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height;
@@ -228,7 +232,11 @@ function createWindow() {
       peeking = over;
       win.webContents.send('island:peek', over);
     }
-  }, 120);
+  }), 120);
+  win.on('closed', () => {
+    clearInterval(reapTimer);
+    clearInterval(peekTimer);
+  });
   // Follow monitors being plugged in, unplugged or rearranged.
   const onDisplaysChanged = () => {
     applyLayout();
@@ -242,13 +250,13 @@ function createWindow() {
     if (agentWatch.note(evt)) rememberSettings();
     evt.label = agentWatch.labelOf(evt.id); // session title, else the folder the session started in (not wherever it is now)
     alertIfWaiting(evt);
-    win.webContents.send('agent:event', evt);
+    send('agent:event', evt);
   }, Number(process.env.AGENT_ISLAND_PORT) || undefined); // the override lets tests run beside a real island
 
   // Manual spawning for testing without a live agent.
   shortcutsFailed = registerAll((accel, fn) => globalShortcut.register(accel, fn), {
-    add: () => win.webContents.send('npc:add'),
-    remove: () => win.webContents.send('npc:remove'),
+    add: () => send('npc:add'),
+    remove: () => send('npc:remove'),
     scene: () => setScene((sceneIndex + 1) % sceneNames.length),
     menu: () => tray && tray.popUp(),
     // The way back when the island is hidden and the menu-bar icon is off-screen.
@@ -264,7 +272,7 @@ app.whenReady().then(() => {
   ipcMain.handle('assets:character-parts', () => characterParts());
   ipcMain.handle('labels:current', () => showLabels);
   ipcMain.on('window:clickable', (_e, on) => {
-    if (mainWindow) mainWindow.setIgnoreMouseEvents(!on, { forward: true });
+    if (alive(mainWindow)) mainWindow.setIgnoreMouseEvents(!on, { forward: true });
   });
   ipcMain.on('island:show', () => setCollapsed(false));
   ipcMain.on('menu:open', () => tray && tray.popUp());
