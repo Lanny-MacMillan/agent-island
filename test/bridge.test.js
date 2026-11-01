@@ -35,7 +35,7 @@ test('a hook event is accepted and reported', async () => {
     const status = await post(port, JSON.stringify({ session_id: 's1', hook_event_name: 'PreToolUse', tool_name: 'Bash' }));
     assert.equal(status, 204);
     await until(() => events.length);
-    assert.deepEqual(events[0], { id: 's1', event: 'PreToolUse', tool: 'Bash', project: null, pid: null });
+    assert.deepEqual(events[0], { id: 's1', event: 'PreToolUse', tool: 'Bash', project: null, title: null, pid: null });
   });
 });
 
@@ -117,4 +117,33 @@ test('only the folder name of cwd is passed on, never the full path', async () =
     assert.equal(events[0].project, 'api-server');
     assert.ok(!JSON.stringify(events[0]).includes('someone'));
   });
+});
+
+test('the session title is read from the transcript for turn events only, and only under ~/.claude/projects', async () => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'island-bridge-home-'));
+  const dir = path.join(home, '.claude', 'projects', '-x');
+  fs.mkdirSync(dir, { recursive: true });
+  const transcript = path.join(dir, 's.jsonl');
+  fs.writeFileSync(transcript, '{"type":"ai-title","aiTitle":"Low-cost fun app ideas"}\n');
+  const outside = path.join(home, 'other.jsonl');
+  fs.writeFileSync(outside, '{"aiTitle":"leaked"}\n');
+  const oldHome = process.env.HOME;
+  process.env.HOME = home;
+  try {
+    await withBridge(async (port, events) => {
+      const send = (event, file) => post(port, JSON.stringify({ session_id: 's', hook_event_name: event, transcript_path: file }));
+      await send('Stop', transcript);
+      await send('PreToolUse', transcript);
+      await send('Notification', outside);
+      await until(() => events.length === 3);
+      const title = (event) => events.find((e) => e.event === event).title; // events resolve asynchronously, in any order
+      assert.equal(title('Stop'), 'Low-cost fun app ideas');
+      assert.equal(title('PreToolUse'), null);
+      assert.equal(title('Notification'), null);
+    });
+  } finally {
+    process.env.HOME = oldHome;
+    fs.rmSync(home, { recursive: true, force: true });
+  }
 });

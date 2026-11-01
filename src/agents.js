@@ -19,17 +19,23 @@ function createAgentWatch(isAlive = isProcessAlive) {
   // The first project folder seen for a session. A session's cwd wanders (subfolders, a cd), so the
   // label is pinned to where it started instead of following it.
   const projects = new Map();
+  const titles = new Map(); // the latest session title, which can change as the conversation goes on
 
   return {
     // Records an event. Returns true when the watched set changed (so callers can save it).
-    note({ id, event, pid, project }) {
+    note({ id, event, pid, project, title }) {
       if (event === 'SessionEnd') {
         projects.delete(id);
+        titles.delete(id);
         return watched.delete(id);
       }
       let changed = false;
       if (typeof project === 'string' && project && !projects.has(id)) {
         projects.set(id, project);
+        changed = true;
+      }
+      if (typeof title === 'string' && title && titles.get(id) !== title) {
+        titles.set(id, title);
         changed = true;
       }
       if (validPid(pid) && watched.get(id) !== pid) {
@@ -39,6 +45,8 @@ function createAgentWatch(isAlive = isProcessAlive) {
       return changed;
     },
     projectOf: (id) => projects.get(id) ?? null,
+    // What to show under the agent: its session title, else the folder it started in.
+    labelOf: (id) => titles.get(id) ?? projects.get(id) ?? null,
     // Forgets agents whose process has exited and returns them.
     reap() {
       const gone = [];
@@ -46,6 +54,7 @@ function createAgentWatch(isAlive = isProcessAlive) {
         if (isAlive(pid)) continue;
         watched.delete(id);
         projects.delete(id);
+        titles.delete(id);
         gone.push({ id, pid });
       }
       return gone;
@@ -57,11 +66,18 @@ function createAgentWatch(isAlive = isProcessAlive) {
         if (!entry || typeof entry.id !== 'string' || !validPid(entry.pid) || !isAlive(entry.pid)) continue;
         watched.set(entry.id, entry.pid);
         if (typeof entry.project === 'string' && entry.project) projects.set(entry.id, entry.project);
+        if (typeof entry.title === 'string' && entry.title) titles.set(entry.id, entry.title);
         back.push(entry.id);
       }
       return back;
     },
-    entries: () => [...watched].map(([id, pid]) => (projects.has(id) ? { id, pid, project: projects.get(id) } : { id, pid })),
+    entries: () =>
+      [...watched].map(([id, pid]) => ({
+        id,
+        pid,
+        ...(projects.has(id) ? { project: projects.get(id) } : {}),
+        ...(titles.has(id) ? { title: titles.get(id) } : {}),
+      })),
     size: () => watched.size,
   };
 }

@@ -135,3 +135,22 @@ test('a project report alone counts as a change to save, and blank names are ign
   assert.equal(w.note({ id: 't', event: 'Stop', pid: null, project: '' }), false);
   assert.equal(w.projectOf('t'), null);
 });
+
+test('the label is the latest session title, else the pinned folder, and both are saved and restored', () => {
+  const w = createAgentWatch(() => true);
+  w.note({ id: 's', event: 'SessionStart', pid: 500, project: 'dev_portfolio' });
+  assert.equal(w.labelOf('s'), 'dev_portfolio');
+  w.note({ id: 's', event: 'Stop', pid: 500, project: 'dev_portfolio', title: 'Low-cost fun app ideas' });
+  assert.equal(w.labelOf('s'), 'Low-cost fun app ideas');
+  w.note({ id: 's', event: 'Stop', pid: 500, title: 'Renamed' });
+  assert.equal(w.labelOf('s'), 'Renamed');
+  w.note({ id: 's', event: 'PreToolUse', pid: 500, title: null }); // tool calls carry no title: keep the last one
+  assert.equal(w.labelOf('s'), 'Renamed');
+  assert.deepEqual(w.entries(), [{ id: 's', pid: 500, project: 'dev_portfolio', title: 'Renamed' }]);
+
+  const back = createAgentWatch(() => true);
+  back.restore(w.entries());
+  assert.equal(back.labelOf('s'), 'Renamed');
+  back.note({ id: 's', event: 'SessionEnd' });
+  assert.equal(back.labelOf('s'), null);
+});

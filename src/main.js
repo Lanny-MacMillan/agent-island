@@ -104,7 +104,7 @@ function alertIfWaiting(evt) {
   const now = Date.now();
   if (now - (lastAlert.get(evt.id) || 0) < 30000) return;
   lastAlert.set(evt.id, now);
-  new Notification({ title: 'An agent needs you', body: evt.project ? `Waiting in ${evt.project}` : 'An agent is waiting for your input' }).show();
+  new Notification({ title: 'An agent needs you', body: evt.label ? `Waiting: ${evt.label}` : 'An agent is waiting for your input' }).show();
 }
 
 function setCollapsed(on) {
@@ -136,7 +136,7 @@ function reapDeadAgents() {
 // Bring back agents from the last run that are still open, resting until they next act.
 function restoreAgents(win) {
   for (const id of agentWatch.restore(savedAgents)) {
-    win.webContents.send('agent:event', { id, event: 'Stop', tool: null, project: agentWatch.projectOf(id) });
+    win.webContents.send('agent:event', { id, event: 'Stop', tool: null, label: agentWatch.labelOf(id) });
   }
   savedAgents = [];
   rememberSettings();
@@ -240,7 +240,7 @@ function createWindow() {
   startBridge((evt) => {
     console.log(`[bridge] ${evt.event} ${evt.tool || ''} ${evt.id}`);
     if (agentWatch.note(evt)) rememberSettings();
-    evt.project = agentWatch.projectOf(evt.id); // pinned to the session's first folder, not wherever it is now
+    evt.label = agentWatch.labelOf(evt.id); // session title, else the folder the session started in (not wherever it is now)
     alertIfWaiting(evt);
     win.webContents.send('agent:event', evt);
   }, Number(process.env.AGENT_ISLAND_PORT) || undefined); // the override lets tests run beside a real island

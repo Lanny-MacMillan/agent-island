@@ -63,7 +63,7 @@ const nameTags = new Map(); // npc id -> element
 function syncNames() {
   const live = new Set();
   for (const n of namesOn ? npcs : []) {
-    if (!n.project) continue;
+    if (!n.label) continue;
     live.add(n.id);
     let el = nameTags.get(n.id);
     if (!el) {
@@ -72,7 +72,7 @@ function syncNames() {
       document.getElementById('names').append(el);
       nameTags.set(n.id, el);
     }
-    if (el.textContent !== n.project) el.textContent = n.project;
+    if (el.textContent !== n.label) el.textContent = n.label;
     el.style.transform = `translateX(${Math.round((n.x + 3) * SCALE)}px) translateX(-50%)`;
   }
   for (const [id, el] of nameTags) {
@@ -142,7 +142,7 @@ function onAgentEvent(evt) {
   }
   if (event === 'SessionEnd') return removeNpc(id);
   const npc = npcs.find((n) => n.sessionId === id) || addNpc(id);
-  if (evt.project) npc.project = evt.project;
+  if (evt.label) npc.label = evt.label;
   Behavior.applyAgentEvent(npc, evt, scene);
 }
 
