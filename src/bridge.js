@@ -25,6 +25,7 @@ const MAX_FIELD = 200;
 const TITLE_EVENTS = new Set(['SessionStart', 'UserPromptSubmit', 'Stop', 'Notification']);
 const path = require('path');
 const { readTitle } = require('./title');
+const { normalizeEvent, normalizeTool } = require('./normalize');
 const text = (v) => (typeof v === 'string' && v.length <= MAX_FIELD ? v : null);
 
 // Browsers can be pointed at 127.0.0.1 by any web page, so the hook's curl is told apart from a page:
@@ -58,8 +59,8 @@ function startBridge(onEvent, port = PORT) {
       try {
         const parsed = JSON.parse(body);
         const session_id = text(parsed.session_id);
-        const hook_event_name = text(parsed.hook_event_name);
-        const tool_name = text(parsed.tool_name);
+        const hook_event_name = normalizeEvent(text(parsed.hook_event_name));
+        const tool_name = normalizeTool(text(parsed.tool_name));
         // Only the folder name, as a label: the full path stays on the machine's side of the hook.
         const transcript = typeof parsed.transcript_path === 'string' && parsed.transcript_path.length <= 1024 ? parsed.transcript_path : null;
         const project = text(parsed.cwd) ? path.basename(parsed.cwd) || null : null;

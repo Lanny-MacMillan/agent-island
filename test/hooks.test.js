@@ -80,3 +80,53 @@ test('the hook command sends the agent pid', () => {
     assert.match(JSON.stringify(h.previewHooks()), /X-Agent-Pid/);
   });
 });
+
+// Codex keeps its hooks in ~/.codex/hooks.json, in the same shape Claude Code uses.
+test('Codex: install writes ~/.codex/hooks.json with its own six events, idempotently', () => {
+  withHome(undefined, (h) => {
+    const { codex } = h;
+    assert.ok(codex.settingsPath().endsWith(path.join('.codex', 'hooks.json')));
+    assert.equal(codex.hooksInstalled(), false);
+    codex.installHooks();
+    codex.installHooks();
+    assert.equal(codex.hooksInstalled(), true);
+    const hooks = JSON.parse(fs.readFileSync(codex.settingsPath(), 'utf8')).hooks;
+    assert.deepEqual(Object.keys(hooks).sort(), ['PermissionRequest', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'UserPromptSubmit']);
+    for (const groups of Object.values(hooks)) assert.equal(groups.length, 1, 'no duplicate group');
+    assert.equal(h.hooksInstalled(), false, "connecting Codex does not connect Claude Code");
+  });
+});
+
+test('Codex: other hooks and keys are kept, and remove deletes only ours', () => {
+  withHome(undefined, (h) => {
+    const { codex } = h;
+    fs.mkdirSync(path.dirname(codex.settingsPath()), { recursive: true });
+    const start = { description: 'mine', hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo mine' }] }] } };
+    fs.writeFileSync(codex.settingsPath(), JSON.stringify(start));
+    codex.installHooks();
+    const after = JSON.parse(fs.readFileSync(codex.settingsPath(), 'utf8'));
+    assert.equal(after.description, 'mine');
+    assert.equal(after.hooks.Stop.length, 2);
+    codex.removeHooks();
+    assert.deepEqual(JSON.parse(fs.readFileSync(codex.settingsPath(), 'utf8')), start);
+    assert.equal(codex.hooksInstalled(), false);
+  });
+});
+
+test('Codex: an invalid hooks file is never overwritten', () => {
+  withHome(undefined, (h) => {
+    const { codex } = h;
+    fs.mkdirSync(path.dirname(codex.settingsPath()), { recursive: true });
+    fs.writeFileSync(codex.settingsPath(), '{ not json');
+    assert.throws(() => codex.installHooks());
+    assert.equal(fs.readFileSync(codex.settingsPath(), 'utf8'), '{ not json');
+  });
+});
+
+test('Codex: the preview names its events and sends the agent pid', () => {
+  withHome(undefined, (h) => {
+    const preview = JSON.stringify(h.codex.previewHooks());
+    assert.match(preview, /PermissionRequest/);
+    assert.match(preview, /X-Agent-Pid/);
+  });
+});

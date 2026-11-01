@@ -62,7 +62,7 @@ function displayItems(getLayout, setLayout) {
 }
 
 // The menu as plain data so it can be rebuilt whenever the scene or visibility changes.
-function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabels, getSceneName, getLayout, setLayout, isCollapsed, setCollapsed, hooksInstalled, connectClaude, disconnectClaude, getWindow, getShortcutsFailed, loginItem, rebuild }) {
+function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabels, getSceneName, getLayout, setLayout, isCollapsed, setCollapsed, hooksInstalled, connectClaude, disconnectClaude, codexInstalled, connectCodex, disconnectCodex, getWindow, getShortcutsFailed, loginItem, rebuild }) {
   return [
     { label: 'Agent Island', enabled: false },
     { type: 'separator' },
@@ -115,6 +115,9 @@ function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabe
     hooksInstalled()
       ? { label: 'Disconnect Claude Code', click: disconnectClaude }
       : { label: 'Connect to Claude Code…', click: connectClaude },
+    codexInstalled()
+      ? { label: 'Disconnect Codex', click: disconnectCodex }
+      : { label: 'Connect to Codex…', click: connectCodex },
     { label: 'About Agent Island…', click: showAbout },
     { label: 'Quit Agent Island', click: () => app.quit() },
   ];

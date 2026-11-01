@@ -5,7 +5,7 @@ const { startBridge } = require('./bridge');
 const { loadScene, listScenes } = require('./scene');
 const { characterParts, artBase } = require('./assets');
 const { createTray } = require('./tray');
-const { hooksInstalled, installHooks, removeHooks } = require('./hooks');
+const { hooksInstalled, installHooks, removeHooks, codex } = require('./hooks');
 const { createAgentWatch } = require('./agents');
 const { DOCK_HEIGHT, pickDisplay, dockLayout } = require('./layout');
 const { parseSettings, serializeSettings } = require('./settings');
@@ -165,6 +165,29 @@ function disconnectClaude() {
   if (tray) tray.rebuild();
 }
 
+function connectCodex() {
+  try {
+    codex.installHooks();
+    dialog.showMessageBox({
+      type: 'info',
+      message: 'Connected to Codex',
+      detail: 'Codex only runs hooks you have reviewed. In Codex, type /hooks and trust the Agent Island hooks, then restart any open session.',
+    });
+  } catch (err) {
+    dialog.showErrorBox('Could not update Codex hooks', err.message);
+  }
+  if (tray) tray.rebuild();
+}
+
+function disconnectCodex() {
+  try {
+    codex.removeHooks();
+  } catch (err) {
+    dialog.showErrorBox('Could not update Codex hooks', err.message);
+  }
+  if (tray) tray.rebuild();
+}
+
 // First launch: offer to add the hooks instead of asking the user to edit a config file.
 function offerConnect() {
   if (askedAboutHooks || hooksInstalled()) return;
@@ -281,6 +304,9 @@ app.whenReady().then(() => {
     hooksInstalled,
     connectClaude,
     disconnectClaude,
+    codexInstalled: codex.hooksInstalled,
+    connectCodex,
+    disconnectCodex,
     isCollapsed: () => collapsed,
     setCollapsed,
     getLayout: () => layout,
