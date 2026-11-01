@@ -190,6 +190,36 @@ test('the app starts, tracks agents through a session, and restores them after a
     assert.ok(agents.every((n) => !n.attention));
   });
 
+  await t.test('a crowd at one station fans out, and the name tags never overprint', async () => {
+    const ids = Array.from({ length: 8 }, (_, i) => `crowd-${i}`);
+    for (const id of ids) {
+      assert.equal(await post({ id, event: 'PreToolUse', tool: 'Bash', cwd: `/Users/someone/clients/${id}-with-a-rather-long-project-name` }), 204);
+    }
+    await until(async () => (await state(page)).filter((n) => ids.includes(n.id)).length === 8, 10000, 'eight agents at the rack');
+    const spots = JSON.parse(
+      await page.evaluate(`JSON.stringify(npcs.filter((n) => n.station === 'rack').map((n) => { const p = Behavior.placement(n, npcs, scene, W); return [p.x, p.lane]; }))`)
+    );
+    assert.equal(spots.length, 8);
+    assert.equal(new Set(spots.map(([x, lane]) => `${lane}:${x}`)).size, 8, 'each agent has its own spot');
+    assert.ok(spots.some(([, lane]) => lane > 0), 'a crowd forms rows');
+    const tags = await until(async () => {
+      const found = JSON.parse(
+        await page.evaluate(`JSON.stringify([...document.querySelectorAll('.agent-name')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }))`)
+      );
+      return found.length >= 8 ? found : null;
+    }, 10000, 'the crowd name tags');
+    let overlapping = 0;
+    for (let i = 0; i < tags.length; i++) {
+      for (let j = i + 1; j < tags.length; j++) {
+        const [a, b] = [tags[i], tags[j]];
+        if (a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]) overlapping++;
+      }
+    }
+    assert.equal(overlapping, 0, 'no two name tags overlap');
+    for (const id of ids) await post({ id, event: 'SessionEnd' });
+    await until(async () => (await state(page)).every((n) => !ids.includes(n.id)), 5000, 'the crowd to leave');
+  });
+
   await t.test('the process check removes an agent whose process exits', async () => {
     c.kill();
     await until(async () => (await state(page)).every((n) => n.id !== 'sess-c'), 15000, 'the dead agent to leave');
