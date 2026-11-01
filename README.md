@@ -1,22 +1,12 @@
 <p align="center">
-  <img src="docs/images/logo.svg" width="260" alt="Pixel-art island with a palm tree, a desk with a monitor, and a small worker">
-</p>
-
-<h1 align="center">Agent Island</h1>
-
-<p align="center">
-  A tiny pixel office docked to the bottom of your screen, with one worker for every AI agent you have running.
+  <img src="docs/images/banner.svg" width="900" alt="Agent Island: a pixel worker for every AI agent you run">
 </p>
 
 <p align="center">
   <a href="https://github.com/Lanny-MacMillan/agent-island/actions/workflows/ci.yml"><img src="https://github.com/Lanny-MacMillan/agent-island/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-<p align="center">
-  <img src="docs/images/island-no-art.png" alt="The island in its built-in drawn style: desks with monitors, a copier, a bookshelf, a server rack, a whiteboard and a couch, with small workers in each spot">
-  <br>
-  <sub>The built-in drawn look, which needs no art pack. See <a href="#art">Art</a> for the full pixel-art version.</sub>
-</p>
+**Agent Island** is a tiny pixel office docked to the bottom of your screen, with one worker for every AI agent you have running.
 
 Run a few coding agents at once and it gets hard to tell which one is busy, which one is done, and which one has been waiting on you. Agent Island turns that into something you can read at a glance from the corner of your eye:
 
@@ -26,6 +16,12 @@ Run a few coding agents at once and it gets hard to tell which one is busy, whic
 - Close a terminal and its worker disappears.
 
 The island is click-through, so it never gets in the way of the windows under it.
+
+<p align="center">
+  <img src="docs/images/island-no-art.png" alt="The island in its built-in drawn style: desks with monitors, a copier, a bookshelf, a server rack, a whiteboard and a couch, with small workers in each spot">
+  <br>
+  <sub>The built-in drawn look, which needs no art pack. See <a href="#art">Art</a> for the full pixel-art version.</sub>
+</p>
 
 ## Install
 
