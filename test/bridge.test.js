@@ -147,3 +147,15 @@ test('the session title is read from the transcript for turn events only, and on
     fs.rmSync(home, { recursive: true, force: true });
   }
 });
+
+test('a Codex payload is translated: approval request is a Notification, apply_patch is a Write', async () => {
+  await withBridge(async (port, events) => {
+    await post(port, JSON.stringify({ session_id: 'cx', hook_event_name: 'PermissionRequest', tool_name: 'Bash', cwd: '/w/proj', transcript_path: '/w/.codex/rollout.jsonl', model: 'x', turn_id: 't1' }));
+    await post(port, JSON.stringify({ session_id: 'cx', hook_event_name: 'PreToolUse', tool_name: 'apply_patch', tool_input: { command: 'patch' } }));
+    await until(() => events.length === 2);
+    const by = (name) => events.find((e) => e.event === name);
+    assert.equal(by('Notification').id, 'cx');
+    assert.equal(by('Notification').project, 'proj');
+    assert.equal(by('PreToolUse').tool, 'Write');
+  });
+});

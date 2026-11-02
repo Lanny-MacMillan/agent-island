@@ -42,7 +42,13 @@ What it changes:
 
 Sessions that were already open when you connected may need a restart before their hooks fire. Prefer to do it by hand? `node scripts/install-hooks.js` prints the hooks, and `--write` merges them.
 
-Only Claude Code is supported today. Anything that can POST `{session_id, hook_event_name, tool_name}` as JSON to the local bridge can drive a worker, so other agents can be added.
+### Connect to Codex
+
+Choose **Connect to Codex…** from the menu. It writes the same kind of hooks to `~/.codex/hooks.json` (backed up first, your other hooks kept) and **Disconnect Codex** removes them. Codex only runs hooks you have reviewed, so after connecting, open Codex, type `/hooks` and trust the Agent Island hooks, then restart any open session.
+
+Codex workers work like Claude Code's: thinking at a desk, `apply_patch` at the copier, commands at the server rack, and an approval request turns the worker to face you. Codex has no session titles, so its tag shows the folder. Codex's built-in web search is not hookable, so it never visits the whiteboard. From a terminal, `node scripts/install-hooks.js --codex` previews the hooks and `--write` merges them.
+
+Anything else that can POST `{session_id, hook_event_name, tool_name}` as JSON to the local bridge can also drive a worker.
 
 ## What you will see
 
