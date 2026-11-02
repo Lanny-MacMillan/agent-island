@@ -116,6 +116,8 @@ A scene is one JSON file in [`scenes/`](scenes), and a new one can extend an exi
 
 The full-color look uses the **Modern Interiors** pixel art by [LimeZu](https://limezu.itch.io/moderninteriors). That art is licensed for use inside an app but **not for redistribution**, so it is not in this repository and never will be. Without it, the app still runs, with a simple drawn look.
 
+Packaged builds carry only the art the scenes use, inside the app, with credit in About; see [`docs/PACKAGING.md`](docs/PACKAGING.md) for building one and for the signed and notarized build.
+
 To use it, buy the pack and unzip it to `assets/modern-interiors/`. The folder is git-ignored and CI fails if any of it is tracked. The details are in [`docs/ASSETS.md`](docs/ASSETS.md). The pixel art in this README (the banner, logo and diagram) is original, drawn by [`scripts/art/make_art.py`](scripts/art/make_art.py), which also makes the store-style images in `docs/images` (`cover.png` for itch.io, `social.png`, `key-art.png`). Edit a sprite there and run `python3 scripts/art/make_art.py` to redraw them.
 
 ## How it works

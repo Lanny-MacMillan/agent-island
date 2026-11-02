@@ -4,3 +4,4 @@ dist/
 
 # Purchased art: its license forbids redistributing it, so it stays local. See docs/ASSETS.md.
 assets/
+build-art/

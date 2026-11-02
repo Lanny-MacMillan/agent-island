@@ -6,11 +6,59 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.js",
-    "test:smoke": "node --test --test-concurrency=1 test/smoke/*.smoke.js"
+    "test:smoke": "node --test --test-concurrency=1 test/smoke/*.smoke.js",
+    "stage-art": "node scripts/stage-art.js",
+    "dist:mac": "node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.identity=- -c.mac.hardenedRuntime=false",
+    "dist:mac:signed": "node scripts/require-signing.js && node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.notarize=true"
   },
   "license": "MIT",
   "private": true,
   "devDependencies": {
-    "electron": "^45.1.0"
+    "electron": "^45.1.0",
+    "electron-builder": "^26.18.0"
+  },
+  "homepage": "https://github.com/Lanny-MacMillan/agent-island",
+  "author": "Lanny Macmillan",
+  "build": {
+    "appId": "com.lannymacmillan.agentisland",
+    "productName": "Agent Island",
+    "copyright": "Pixel art: Modern Interiors by LimeZu (limezu.itch.io)",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build-resources"
+    },
+    "asar": true,
+    "files": [
+      "package.json",
+      "src/**/*",
+      {
+        "from": "scenes",
+        "to": "scenes"
+      },
+      {
+        "from": "build-art",
+        "to": "assets"
+      },
+      "!**/.DS_Store"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "build-resources/icon.icns",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Agent-Island-${version}-${arch}.${ext}",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build-resources/entitlements.mac.plist",
+      "entitlementsInherit": "build-resources/entitlements.mac.plist",
+      "notarize": false
+    }
   }
 }
