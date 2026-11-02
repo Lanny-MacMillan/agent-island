@@ -5,7 +5,7 @@ const { startBridge } = require('./bridge');
 const { loadScene, listScenes } = require('./scene');
 const { characterParts, artBase } = require('./assets');
 const { createTray } = require('./tray');
-const { hooksInstalled, installHooks, removeHooks, codex } = require('./hooks');
+const { hooksInstalled, installHooks, removeHooks, codex, gemini } = require('./hooks');
 const { createAgentWatch } = require('./agents');
 const { DOCK_HEIGHT, pickDisplay, dockLayout } = require('./layout');
 const { parseSettings, serializeSettings } = require('./settings');
@@ -192,6 +192,29 @@ function disconnectCodex() {
   if (tray) tray.rebuild();
 }
 
+function connectGemini() {
+  try {
+    gemini.installHooks();
+    dialog.showMessageBox({
+      type: 'info',
+      message: 'Connected to Gemini CLI',
+      detail: 'Restart any open Gemini session. Hooks are an experimental Gemini feature: if workers do not appear, check that hooks are enabled in Gemini CLI\'s settings.',
+    });
+  } catch (err) {
+    dialog.showErrorBox('Could not update Gemini CLI settings', err.message);
+  }
+  if (tray) tray.rebuild();
+}
+
+function disconnectGemini() {
+  try {
+    gemini.removeHooks();
+  } catch (err) {
+    dialog.showErrorBox('Could not update Gemini CLI settings', err.message);
+  }
+  if (tray) tray.rebuild();
+}
+
 // First launch: offer to add the hooks instead of asking the user to edit a config file.
 function offerConnect() {
   if (askedAboutHooks || hooksInstalled()) return;
@@ -315,6 +338,9 @@ app.whenReady().then(() => {
     codexInstalled: codex.hooksInstalled,
     connectCodex,
     disconnectCodex,
+    geminiInstalled: gemini.hooksInstalled,
+    connectGemini,
+    disconnectGemini,
     isCollapsed: () => collapsed,
     setCollapsed,
     getLayout: () => layout,

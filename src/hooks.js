@@ -18,7 +18,7 @@ function withoutOurs(groups) {
 }
 
 // `settingsPath` is a function so tests can point HOME at a scratch folder after loading.
-function createHooks({ settingsPath, events }) {
+function createHooks({ settingsPath, events, command = COMMAND }) {
   function read() {
     try {
       return JSON.parse(fs.readFileSync(settingsPath(), 'utf8'));
@@ -40,7 +40,7 @@ function createHooks({ settingsPath, events }) {
   function hooksInstalled() {
     try {
       const hooks = read().hooks || {};
-      return events.every((e) => (hooks[e] || []).some((g) => (g.hooks || []).some((h) => h.command === COMMAND)));
+      return events.every((e) => (hooks[e] || []).some((g) => (g.hooks || []).some((h) => h.command === command)));
     } catch {
       return false;
     }
@@ -50,7 +50,7 @@ function createHooks({ settingsPath, events }) {
     const settings = read();
     settings.hooks = settings.hooks || {};
     for (const event of events) {
-      settings.hooks[event] = [...withoutOurs(settings.hooks[event]), { hooks: [{ type: 'command', command: COMMAND }] }];
+      settings.hooks[event] = [...withoutOurs(settings.hooks[event]), { hooks: [{ type: 'command', command }] }];
     }
     return write(settings);
   }
@@ -67,7 +67,7 @@ function createHooks({ settingsPath, events }) {
   }
 
   function previewHooks() {
-    return { hooks: Object.fromEntries(events.map((e) => [e, [{ hooks: [{ type: 'command', command: COMMAND }] }]])) };
+    return { hooks: Object.fromEntries(events.map((e) => [e, [{ hooks: [{ type: 'command', command }] }]])) };
   }
 
   return { hooksInstalled, installHooks, removeHooks, previewHooks, settingsPath };
@@ -84,5 +84,13 @@ const codex = createHooks({
   events: ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'Stop', 'SessionEnd'],
 });
 
+// Gemini CLI parses a hook's stdout as JSON and wants nothing else on it, so this one answers "{}".
+// Its hooks are registered in the same shape as Claude Code's.
+const gemini = createHooks({
+  settingsPath: () => path.join(os.homedir(), '.gemini', 'settings.json'),
+  events: ['SessionStart', 'BeforeAgent', 'BeforeTool', 'AfterAgent', 'Notification', 'SessionEnd'],
+  command: `${COMMAND}; echo '{}'`,
+});
+
 // The unprefixed exports stay Claude Code's, which is what the rest of the app and its tests use.
-module.exports = { ...claude, claude, codex };
+module.exports = { ...claude, claude, codex, gemini };

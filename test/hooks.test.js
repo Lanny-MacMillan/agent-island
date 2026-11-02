@@ -130,3 +130,56 @@ test('Codex: the preview names its events and sends the agent pid', () => {
     assert.match(preview, /X-Agent-Pid/);
   });
 });
+
+// Gemini CLI keeps hooks in ~/.gemini/settings.json, beside many unrelated settings.
+test('Gemini: install adds its six events to ~/.gemini/settings.json, idempotently, keeping other settings', () => {
+  withHome(undefined, (h) => {
+    const { gemini } = h;
+    assert.ok(gemini.settingsPath().endsWith(path.join('.gemini', 'settings.json')));
+    fs.mkdirSync(path.dirname(gemini.settingsPath()), { recursive: true });
+    fs.writeFileSync(gemini.settingsPath(), JSON.stringify({ theme: 'dark', tools: { enableHooks: true } }));
+    assert.equal(gemini.hooksInstalled(), false);
+    gemini.installHooks();
+    gemini.installHooks();
+    assert.equal(gemini.hooksInstalled(), true);
+    const after = JSON.parse(fs.readFileSync(gemini.settingsPath(), 'utf8'));
+    assert.equal(after.theme, 'dark');
+    assert.deepEqual(after.tools, { enableHooks: true });
+    assert.deepEqual(Object.keys(after.hooks).sort(), ['AfterAgent', 'BeforeAgent', 'BeforeTool', 'Notification', 'SessionEnd', 'SessionStart']);
+    for (const groups of Object.values(after.hooks)) assert.equal(groups.length, 1, 'no duplicate group');
+    assert.equal(h.hooksInstalled(), false, 'connecting Gemini does not connect Claude Code');
+    assert.equal(h.codex.hooksInstalled(), false, 'connecting Gemini does not connect Codex');
+  });
+});
+
+test('Gemini: the hook prints only {} on stdout, since Gemini parses stdout as JSON', () => {
+  withHome(undefined, (h) => {
+    const command = h.gemini.previewHooks().hooks.BeforeTool[0].hooks[0].command;
+    assert.match(command, /X-Agent-Pid/);
+    assert.ok(command.endsWith("; echo '{}'"));
+    assert.match(command, />\/dev\/null 2>&1/, 'curl output is discarded');
+  });
+});
+
+test('Gemini: remove deletes only our hooks and leaves the rest of the file', () => {
+  withHome(undefined, (h) => {
+    const { gemini } = h;
+    fs.mkdirSync(path.dirname(gemini.settingsPath()), { recursive: true });
+    const start = { theme: 'dark', hooks: { AfterAgent: [{ matcher: '*', hooks: [{ type: 'command', command: 'echo mine' }] }] } };
+    fs.writeFileSync(gemini.settingsPath(), JSON.stringify(start));
+    gemini.installHooks();
+    gemini.removeHooks();
+    assert.deepEqual(JSON.parse(fs.readFileSync(gemini.settingsPath(), 'utf8')), start);
+    assert.equal(gemini.hooksInstalled(), false);
+  });
+});
+
+test('Gemini: an invalid settings file is never overwritten', () => {
+  withHome(undefined, (h) => {
+    const { gemini } = h;
+    fs.mkdirSync(path.dirname(gemini.settingsPath()), { recursive: true });
+    fs.writeFileSync(gemini.settingsPath(), '{ not json');
+    assert.throws(() => gemini.installHooks());
+    assert.equal(fs.readFileSync(gemini.settingsPath(), 'utf8'), '{ not json');
+  });
+});

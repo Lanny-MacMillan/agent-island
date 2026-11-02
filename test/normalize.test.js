@@ -30,3 +30,16 @@ test('inherited object keys are not mistaken for mappings', () => {
   assert.equal(normalizeEvent('constructor'), 'constructor');
   assert.equal(normalizeTool('toString'), 'toString');
 });
+
+test('Gemini CLI events map onto the island\'s own', () => {
+  assert.equal(normalizeEvent('BeforeAgent'), 'UserPromptSubmit');
+  assert.equal(normalizeEvent('BeforeTool'), 'PreToolUse');
+  assert.equal(normalizeEvent('AfterAgent'), 'Stop');
+  assert.equal(normalizeEvent('SessionStart'), 'SessionStart');
+  assert.equal(normalizeEvent('Notification'), 'Notification');
+});
+
+test('Gemini CLI tool names map to stations', () => {
+  const expected = { run_shell_command: 'Bash', write_file: 'Write', replace: 'Write', read_file: 'Read', list_directory: 'Glob', glob: 'Glob', search_file_content: 'Grep', web_fetch: 'WebFetch', google_web_search: 'WebSearch' };
+  for (const [from, to] of Object.entries(expected)) assert.equal(normalizeTool(from), to);
+});
