@@ -116,7 +116,7 @@ A scene is one JSON file in [`scenes/`](scenes), and a new one can extend an exi
 
 The full-color look uses the **Modern Interiors** pixel art by [LimeZu](https://limezu.itch.io/moderninteriors). That art is licensed for use inside an app but **not for redistribution**, so it is not in this repository and never will be. Without it, the app still runs, with a simple drawn look.
 
-To use it, buy the pack and unzip it to `assets/modern-interiors/`. The folder is git-ignored and CI fails if any of it is tracked. The details are in [`docs/ASSETS.md`](docs/ASSETS.md). The pixel art in this README (the logo and diagram) is original.
+To use it, buy the pack and unzip it to `assets/modern-interiors/`. The folder is git-ignored and CI fails if any of it is tracked. The details are in [`docs/ASSETS.md`](docs/ASSETS.md). The pixel art in this README (the banner, logo and diagram) is original, drawn by [`scripts/art/make_art.py`](scripts/art/make_art.py), which also makes the store-style images in `docs/images` (`cover.png` for itch.io, `social.png`, `key-art.png`). Edit a sprite there and run `python3 scripts/art/make_art.py` to redraw them.
 
 ## How it works
 
@@ -146,4 +146,4 @@ A work in progress, macOS only for now. The hook command uses `curl` and `ps`, a
 
 ## License
 
-The code is [MIT licensed](LICENSE). The art from LimeZu is not part of this repository and is covered by its own license, described under [Art](#art). The banner, logo and diagram in `docs/images` are original and share the MIT license.
+The code is [MIT licensed](LICENSE). The art from LimeZu is not part of this repository and is covered by its own license, described under [Art](#art). Everything in `docs/images` (the banner, logo, diagram and store images) is original and shares the MIT license.
