@@ -58,10 +58,13 @@ function renderLabels() {
 }
 
 // Project-name tags under each agent. Real DOM text stays crisp; positions follow the agents every frame.
+// Tags that would overprint each other stack in rows, and shorten if even the rows are full (see tags.js).
 let namesOn = true;
+const TAG_ROW = 15; // css px between stacked tag rows
 const nameTags = new Map(); // npc id -> element
 function syncNames() {
   const live = new Set();
+  const shown = [];
   for (const n of namesOn ? npcs : []) {
     if (!n.label) continue;
     live.add(n.id);
@@ -72,9 +75,22 @@ function syncNames() {
       document.getElementById('names').append(el);
       nameTags.set(n.id, el);
     }
-    if (el.textContent !== n.label) el.textContent = n.label;
-    el.style.transform = `translateX(${Math.round((n.x + 3) * SCALE)}px) translateX(-50%)`;
+    if (el.textContent !== n.label) {
+      el.textContent = n.label;
+      el.style.maxWidth = 'none'; // measure the full text once; the layout below decides how much to show
+      el._width = el.offsetWidth;
+      el._cap = null;
+    }
+    shown.push({ el, center: (n.x + 3) * SCALE, width: el._width });
   }
+  const placed = Tags.layoutTags(shown);
+  shown.forEach(({ el, center }, i) => {
+    el.style.transform = `translate(${Math.round(center)}px, ${-placed.rows[i] * TAG_ROW}px) translateX(-50%)`;
+    if (el._cap !== placed.cap) {
+      el._cap = placed.cap;
+      el.style.maxWidth = `${placed.cap}px`;
+    }
+  });
   for (const [id, el] of nameTags) {
     if (live.has(id)) continue;
     el.remove();
@@ -111,6 +127,8 @@ function addNpc(sessionId = null) {
     x: Math.random() * (W - 20) + 10,
     dir: 1,
     shirtIndex: nextId,
+    lane: 0, // which row of a crowd it stands in (0 = front); laneY eases toward it
+    laneY: 0,
     phase: Math.random() * Math.PI * 2,
   };
   npcs.push(npc);
@@ -261,27 +279,34 @@ function drawEmote(kind, cx, headTop) {
   return true;
 }
 
+// The floor line an agent stands on: crowds stand a few px higher in each row further back.
+const floorOf = (n) => FLOOR_Y - Math.round(n.laneY);
+const bottomOf = (n, walking, seated) => (!walking && seated ? floorOf(n) - scene.rest.sitDrop : floorOf(n));
+
 function drawSpriteNpc(n, sheet, t, walking, seated) {
   const [pose, facing] = poseFor(n, walking, seated);
-  const bottom = !walking && seated ? FLOOR_Y - scene.rest.sitDrop : FLOOR_Y;
-  const cx = n.x + 3;
-  Characters.draw(ctx, sheet, pose, facing, t, cx, bottom, n.phase);
+  Characters.draw(ctx, sheet, pose, facing, t, n.x + 3, bottomOf(n, walking, seated), n.phase);
+}
 
+// Bubbles are drawn after every agent so a neighbour never covers one, least of all a waiting agent's "!".
+function drawSpriteBubble(n, t, walking, seated) {
   const kind = walking ? null : emoteKind(n);
-  const headTop = bottom - Characters.HEIGHT;
+  const cx = n.x + 3;
+  const headTop = bottomOf(n, walking, seated) - Characters.HEIGHT;
   if (kind && !drawEmote(kind, cx, headTop) && n.attention) drawBubble(cx, headTop, t);
 }
 
 function drawNpc(n, t, walking, seated) {
   const sheet = Characters.spriteFor(spriteKey(n));
   if (sheet) return drawSpriteNpc(n, sheet, t, walking, seated);
+  const floor = floorOf(n);
 
   const sitting = !walking && seated;
   const facingFront = sitting || n.attention;
   const step = walking ? Math.floor((t / 160 + n.phase) % 2) : 0;
   const x = Math.round(n.x);
   // Seated NPCs drop so the front of the rest furniture hides their legs.
-  const y = sitting ? FLOOR_Y - scene.rest.sitDrop : FLOOR_Y;
+  const y = sitting ? floor - scene.rest.sitDrop : floor;
   const shirt = scene.shirts[n.shirtIndex % scene.shirts.length];
   rect('#2b2d42', x + 1, y - 3, 1, 3 - step); // legs
   rect('#2b2d42', x + 4, y - 3, 1, 2 + step);
@@ -334,6 +359,7 @@ function tick(t) {
     drawBackground(t);
     drawFurniture('back', t);
 
+    const drawn = [];
     for (const n of npcs) {
       const spot = placement(n);
       const dx = spot.x - n.x;
@@ -343,10 +369,20 @@ function tick(t) {
         n.dir = dx > 0 ? 1 : -1;
         n.x += Math.sign(dx) * Math.min(0.9 * (Number.isFinite(frames) ? frames : 1), Math.abs(dx));
       }
-      drawNpc(n, t, walking, spot.seated);
+      // Step into the row (a few px back or forward) instead of jumping.
+      const rowY = (spot.lane || 0) * Behavior.LANE_STEP;
+      if (n.laneY !== rowY) {
+        wasWalking = true;
+        n.laneY = Math.abs(rowY - n.laneY) < 0.3 ? rowY : n.laneY + (rowY - n.laneY) * 0.35;
+      }
+      drawn.push({ n, walking, seated: spot.seated });
     }
+    // Rows further back first so the front row covers them, and a waiting agent last within its row.
+    drawn.sort((a, b) => b.n.laneY - a.n.laneY || a.n.attention - b.n.attention);
+    for (const d of drawn) drawNpc(d.n, t, d.walking, d.seated);
 
     drawFurniture('front', t);
+    for (const d of drawn) if (Characters.spriteFor(spriteKey(d.n))) drawSpriteBubble(d.n, t, d.walking, d.seated);
   }
   syncNames();
   nextFrame(wasWalking ? FRAME_MS.walking : FRAME_MS.idle);
