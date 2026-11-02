@@ -81,7 +81,7 @@ Everything is in the menu-bar menu, which you can also open with the **Menu** bu
 | Setting | What it does |
 |---|---|
 | Scene | Switch between 18 scenes |
-| Size | Large, medium or small. The island always spans the full width and scales its height |
+| Size | Large, medium or small. The island always spans the full width and scales its height. Smaller sizes seat more finished workers on the couch: 4, 5 and 5 when the screen is wide enough, otherwise as many as fit beside the meeting table |
 | Display | Choose which monitor it sits on |
 | Stay on Top of Windows | Keep the island above your windows, or let windows cover it |
 | Fade on Hover | Fade the island while your pointer is over it, so you can read what is underneath. Off by default |

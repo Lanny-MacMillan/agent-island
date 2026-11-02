@@ -25,15 +25,16 @@
     }
   }
 
+  // `rest.shift` is how far Seats slid the couch left to make room for more chairs.
   function restX(scene, W) {
-    return scene.stations[scene.rest.station] * W + scene.rest.dx;
+    return scene.stations[scene.rest.station] * W + scene.rest.dx + (scene.rest.shift || 0);
   }
 
   // Seat offsets for the rest area. A scene with `rest.fill` gets more chairs, one per 32px, for as
   // much room as the strip has left (minus `rest.reserve` px at the right edge for furniture).
   function restSeats(scene, W) {
     const base = scene.rest.seats;
-    if (!scene.rest.fill) return base;
+    if (!scene.rest.fill || scene.rest.planned) return base; // planned: Seats already chose the count
     const step = 32;
     const seats = [...base];
     const limit = W - (scene.rest.reserve || 0);

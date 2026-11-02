@@ -121,6 +121,7 @@ function setCollapsed(on) {
 function setLayout(patch) {
   Object.assign(layout, patch);
   send('names:set', layout.names);
+  send('size:set', layout.size);
   rememberSettings();
   applyLayout();
   if (tray) tray.rebuild();
@@ -264,6 +265,7 @@ function createWindow() {
   win.webContents.on('did-finish-load', () => {
     win.webContents.send('island:collapsed', collapsed);
     win.webContents.send('names:set', layout.names);
+    win.webContents.send('size:set', layout.size);
     applyLayout();
     if (savedAgents.length) restoreAgents(win);
   });

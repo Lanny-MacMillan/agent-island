@@ -30,7 +30,12 @@ window.addEventListener('resize', () => {
 });
 
 // Everything about how the office looks and where work happens comes from the active scene.
+// `sceneBase` is the scene as it was loaded; `scene` is that with the rest area planned (see seats.js)
+// for this strip width, the chosen size and how far the furniture beside the couch reaches.
 let scene = null;
+let sceneBase = null;
+let islandSize = 'large';
+let seatKey = '';
 let stars = [];
 
 const npcs = [];
@@ -115,8 +120,27 @@ function syncNames() {
   }
 }
 
+const spriteWidth = (s) => {
+  const img = Artwork.get(s.img);
+  return img ? img.width : null;
+};
+
+// Cheap to call every frame: it only re-plans when the width, the size or the measured furniture changes.
+function planSeats() {
+  if (!sceneBase) return;
+  const edge = Seats.neighborEdge(sceneBase, W, spriteWidth);
+  const key = `${W}|${islandSize}|${edge}`;
+  if (key === seatKey) return;
+  seatKey = key;
+  scene = Seats.apply(sceneBase, { W, size: islandSize, leftEdge: edge });
+  renderLabels();
+}
+
 function applyScene(next) {
+  sceneBase = next;
   scene = next;
+  seatKey = '';
+  planSeats();
   renderLabels();
   Characters.configure(scene.characters);
   stars = buildStars(scene.background.stars || 0);
@@ -374,6 +398,7 @@ function tick(t) {
   if (collapsed) return nextFrame(FRAME_MS.collapsed);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (scene) {
+    planSeats();
     drawBackground(t);
     drawFurniture('back', t);
 
@@ -418,6 +443,10 @@ window.island.onPeek((on) => document.body.classList.toggle('peek', on));
 window.island.onNames((on) => {
   namesOn = on;
   syncNames();
+});
+window.island.onSize((size) => {
+  islandSize = size;
+  planSeats();
 });
 window.island.onCollapsed((on) => document.body.classList.toggle('collapsed', on));
 const showCta = document.getElementById('show-cta');

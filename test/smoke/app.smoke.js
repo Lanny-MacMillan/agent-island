@@ -190,6 +190,27 @@ test('the app starts, tracks agents through a session, and restores them after a
     assert.ok(agents.every((n) => !n.attention));
   });
 
+  await t.test('the couch seats more at smaller sizes, inside the strip, and agents keep their chairs', async () => {
+    // Switch the size the way the main process does (the page replans from its width and size).
+    const seatsFor = (size) => page.evaluate(`(() => { islandSize = '${size}'; planSeats(); return scene.rest.seats.length; })()`);
+    const inside = () => page.evaluate('Behavior.restX(scene, W) + scene.rest.seats[scene.rest.seats.length - 1] + 19 <= W');
+    try {
+      const large = await seatsFor('large');
+      assert.ok(large >= 3, 'the scene keeps at least its own seats');
+      assert.ok(await inside() || large === 3, 'extra chairs stay inside the strip');
+      const medium = await seatsFor('medium');
+      const small = await seatsFor('small');
+      assert.ok(small >= large && medium >= large, 'a smaller size never seats fewer');
+      assert.ok(await inside() || small === 3, 'extra chairs stay inside the strip');
+      // The three resting agents keep their own chairs through the switch: none lost, none shared.
+      await sleep(400);
+      const seats = (await state(page)).map((n) => n.seat);
+      assert.deepEqual([...seats].sort(), [0, 1, 2]);
+    } finally {
+      await seatsFor('large');
+    }
+  });
+
   await t.test('a crowd at one station fans out, and the name tags never overprint', async () => {
     const ids = Array.from({ length: 8 }, (_, i) => `crowd-${i}`);
     for (const id of ids) {
