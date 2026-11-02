@@ -220,4 +220,17 @@ test('the app starts, tracks agents through a session, and restores them after a
     assert.equal(restored.station, 'rest');
     assert.ok(!agents.some((n) => n.id === 'placeholder'), 'the placeholder gives way to the restored agent');
   });
+
+  // Closing the window is how Quit ends the app. The timers and late events that outlive the window
+  // are guarded in src/alive.js (unit tested); this checks the real shutdown stays clean.
+  await t.test('closing the window shuts the app down without a crash', async () => {
+    const before = app.log.length;
+    const exited = new Promise((resolve) => app.child.once('exit', resolve));
+    page.evaluate('window.close()').catch(() => {}); // the page goes away mid-call
+    const timer = setTimeout(() => app.child.kill('SIGKILL'), 10000).unref();
+    await exited;
+    clearTimeout(timer);
+    const output = app.log.slice(before).join('');
+    assert.doesNotMatch(output, /Uncaught Exception|has been destroyed/);
+  });
 });
