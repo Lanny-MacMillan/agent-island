@@ -1,5 +1,7 @@
 // Other agents say the same things in their own words. The island speaks Claude Code's, so events
-// and tool names from Codex are translated here, at the edge, and nothing downstream needs to know.
+// and tool names from Codex and Gemini CLI are translated here, at the edge, and nothing downstream
+// needs to know. Codex's event names (SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest,
+// Stop, SessionEnd) are confirmed against its generated schemas; only PermissionRequest differs from ours.
 const EVENTS = {
   PermissionRequest: 'Notification', // Codex asks for approval here; this is "needs you"
   BeforeAgent: 'UserPromptSubmit', // Gemini CLI: a prompt was submitted
@@ -7,22 +9,31 @@ const EVENTS = {
   AfterAgent: 'Stop', // the agent finished its turn
 };
 
+// Codex: what it sends as `tool_name` was checked against its source (codex-rs/core/src/tools/hook_names.rs
+// and the handlers) and its generated hook schemas, which only say `tool_name` is a string.
+//  - shell commands, including exec_command, arrive as "Bash", which the island already knows. Nothing
+//    to map. write_stdin sends no PreToolUse at all (it continues a command that already ran as Bash).
+//  - file edits arrive as "apply_patch" and sub-agents as "spawn_agent"; "Write", "Edit" and "Agent" are
+//    only matcher aliases on Codex's side and never appear in the payload. Both confirmed.
+//  - MCP tools arrive as mcp__<server>__<tool> and other local tools under their function name (such as
+//    update_plan); those are left alone and stand at the desk.
+// Gemini CLI: every name below is on https://geminicli.com/docs/reference/tools. search_file_content is
+// the documented legacy alias of grep_search.
 const TOOLS = {
   apply_patch: 'Write', // editing files: the copier
-  exec_command: 'Bash',
-  write_stdin: 'Bash', // polling a command that is still running
-  shell: 'Bash',
   spawn_agent: 'Agent',
-  // Gemini CLI. The docs name read_file, run_shell_command, write_file and list_directory; the rest
-  // are its other well-known built-ins and are harmless if a version names them differently.
+  // Unconfirmed: current Codex has no separate `shell` hook name (shell commands are "Bash"), so this
+  // only matters if an older or different build sends it. Harmless otherwise.
+  shell: 'Bash',
   run_shell_command: 'Bash',
   write_file: 'Write',
   replace: 'Write',
   read_file: 'Read',
+  read_many_files: 'Read',
   list_directory: 'Glob',
   glob: 'Glob',
-  search_file_content: 'Grep',
   grep_search: 'Grep',
+  search_file_content: 'Grep',
   web_fetch: 'WebFetch',
   google_web_search: 'WebSearch',
 };
