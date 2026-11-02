@@ -223,6 +223,7 @@ test('the app starts, tracks agents through a session, and restores them after a
   await t.test('badges appear only while two kinds of agent are on the island', async () => {
     const tags = async () =>
       JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('.agent-name')].map((e) => [e.textContent, e.dataset.badge || null]))`));
+    await until(async () => (await tags()).length === 1, 10000, 'the earlier crowd tags to clear'); // tags are removed a frame after their agent
     assert.deepEqual(await tags(), [['Low-cost fun app ideas', null]], 'a single kind has no badges');
     assert.equal(await post({ id: 'cx-1', event: 'Stop', kind: 'codex', cwd: '/Users/someone/clients/codex-proj' }), 204);
     const both = await until(async () => {
