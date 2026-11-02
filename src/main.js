@@ -175,7 +175,7 @@ function connectCodex() {
     dialog.showMessageBox({
       type: 'info',
       message: 'Connected to Codex',
-      detail: 'Codex only runs hooks you have reviewed. In Codex, type /hooks and trust the Agent Island hooks, then restart any open session.',
+      detail: 'Experimental: not yet run against a live Codex session. Codex only runs hooks you have reviewed: in Codex, type /hooks and trust the Agent Island hooks, then restart any open session.',
     });
   } catch (err) {
     dialog.showErrorBox('Could not update Codex hooks', err.message);
@@ -198,7 +198,7 @@ function connectGemini() {
     dialog.showMessageBox({
       type: 'info',
       message: 'Connected to Gemini CLI',
-      detail: 'Restart any open Gemini session. Hooks are an experimental Gemini feature: if workers do not appear, check that hooks are enabled in Gemini CLI\'s settings.',
+      detail: 'Experimental: not yet run against a live Gemini CLI session. Restart any open Gemini session. If workers do not appear, type /hooks in Gemini to check the hooks are enabled.',
     });
   } catch (err) {
     dialog.showErrorBox('Could not update Gemini CLI settings', err.message);
