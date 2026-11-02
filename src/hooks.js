@@ -8,6 +8,10 @@ const { PORT } = require('./bridge');
 const COMMAND = `curl -s -m 1 -X POST -H 'Content-Type: application/json' -H "X-Agent-Pid: $PPID" --data-binary @- http://127.0.0.1:${PORT}/event >/dev/null 2>&1 || true`;
 const MARKER = `127.0.0.1:${PORT}/event`;
 
+// Codex and Gemini say who they are with a header; Claude Code's command is unchanged, so hooks it
+// already has installed still match (hooksInstalled compares the exact command) and mean "claude".
+const withKind = (kind) => COMMAND.replace('-H "X-Agent-Pid: $PPID"', `-H "X-Agent-Pid: $PPID" -H 'X-Agent-Kind: ${kind}'`);
+
 const isOurs = (h) => String(h.command || '').includes(MARKER);
 
 // Everything in the group list except our own hooks.
@@ -82,6 +86,7 @@ const claude = createHooks({
 const codex = createHooks({
   settingsPath: () => path.join(os.homedir(), '.codex', 'hooks.json'),
   events: ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'Stop', 'SessionEnd'],
+  command: withKind('codex'),
 });
 
 // Gemini CLI parses a hook's stdout as JSON and wants nothing else on it, so this one answers "{}".
@@ -89,7 +94,7 @@ const codex = createHooks({
 const gemini = createHooks({
   settingsPath: () => path.join(os.homedir(), '.gemini', 'settings.json'),
   events: ['SessionStart', 'BeforeAgent', 'BeforeTool', 'AfterAgent', 'Notification', 'SessionEnd'],
-  command: `${COMMAND}; echo '{}'`,
+  command: `${withKind('gemini')}; echo '{}'`,
 });
 
 // The unprefixed exports stay Claude Code's, which is what the rest of the app and its tests use.

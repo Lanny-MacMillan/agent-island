@@ -154,3 +154,40 @@ test('the label is the latest session title, else the pinned folder, and both ar
   back.note({ id: 's', event: 'SessionEnd' });
   assert.equal(back.labelOf('s'), null);
 });
+
+test('a session keeps the agent kind it first reported, and unknown kinds are ignored', () => {
+  const w = createAgentWatch(table(500).isAlive);
+  assert.equal(w.kindOf('a'), 'claude', 'unseen sessions are Claude Code');
+  assert.equal(w.note({ ...evt('a', 'Stop', 500), kind: 'codex' }), true);
+  assert.equal(w.kindOf('a'), 'codex');
+  w.note({ ...evt('a', 'Stop', 500), kind: 'gemini' });
+  assert.equal(w.kindOf('a'), 'codex', 'a session never changes agent');
+  w.note({ ...evt('b', 'Stop'), kind: 'cursor' });
+  assert.equal(w.kindOf('b'), 'claude');
+  w.note({ ...evt('c', 'Stop'), kind: 'toString' });
+  assert.equal(w.kindOf('c'), 'claude');
+});
+
+test('the kind is saved, restored with validation, and forgotten when the session ends or is reaped', () => {
+  const t = table(10, 20);
+  const w = createAgentWatch(t.isAlive);
+  w.note({ ...evt('a', 'Stop', 10), kind: 'gemini' });
+  w.note({ ...evt('b', 'Stop', 20), kind: 'claude' });
+  assert.deepEqual(w.entries(), [
+    { id: 'a', pid: 10, kind: 'gemini' },
+    { id: 'b', pid: 20, kind: 'claude' },
+  ]);
+  const fresh = createAgentWatch(t.isAlive);
+  fresh.restore([...w.entries(), { id: 'c', pid: 10, kind: 'cursor' }, { id: 'd', pid: 20, kind: 7 }]);
+  assert.equal(fresh.kindOf('a'), 'gemini');
+  assert.equal(fresh.kindOf('b'), 'claude');
+  assert.equal(fresh.kindOf('c'), 'claude', 'an unknown saved kind falls back to Claude Code');
+  assert.equal(fresh.kindOf('d'), 'claude');
+  assert.equal('kind' in fresh.entries().find((e) => e.id === 'c'), false, 'and is not saved back');
+  fresh.note(evt('a', 'SessionEnd'));
+  assert.equal(fresh.kindOf('a'), 'claude');
+  t.alive.delete(20);
+  fresh.reap();
+  assert.equal(fresh.kindOf('b'), 'claude');
+  assert.equal(fresh.entries().some((e) => e.id === 'b'), false);
+});

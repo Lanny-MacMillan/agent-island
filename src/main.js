@@ -140,7 +140,7 @@ function reapDeadAgents() {
 // Bring back agents from the last run that are still open, resting until they next act.
 function restoreAgents(win) {
   for (const id of agentWatch.restore(savedAgents)) {
-    win.webContents.send('agent:event', { id, event: 'Stop', tool: null, label: agentWatch.labelOf(id) });
+    win.webContents.send('agent:event', { id, event: 'Stop', tool: null, label: agentWatch.labelOf(id), kind: agentWatch.kindOf(id) });
   }
   savedAgents = [];
   rememberSettings();
@@ -294,6 +294,7 @@ function createWindow() {
   startBridge((evt) => {
     console.log(`[bridge] ${evt.event} ${evt.tool || ''} ${evt.id}`);
     if (agentWatch.note(evt)) rememberSettings();
+    evt.kind = agentWatch.kindOf(evt.id);
     evt.label = agentWatch.labelOf(evt.id); // session title, else the folder the session started in (not wherever it is now)
     alertIfWaiting(evt);
     send('agent:event', evt);

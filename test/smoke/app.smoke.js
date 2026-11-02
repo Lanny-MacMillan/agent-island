@@ -32,9 +32,9 @@ async function until(fn, ms = 15000, what = 'condition') {
 }
 
 function post(event) {
-  const { pid, ...body } = event;
+  const { pid, kind, ...body } = event;
   return new Promise((resolve, reject) => {
-    const headers = { 'Content-Type': 'application/json', ...(pid ? { 'X-Agent-Pid': String(pid) } : {}) };
+    const headers = { 'Content-Type': 'application/json', ...(pid ? { 'X-Agent-Pid': String(pid) } : {}), ...(kind ? { 'X-Agent-Kind': kind } : {}) };
     const req = http.request({ host: '127.0.0.1', port: BRIDGE_PORT, path: '/event', method: 'POST', headers }, (res) => {
       res.resume();
       res.on('end', () => resolve(res.statusCode));
@@ -220,6 +220,24 @@ test('the app starts, tracks agents through a session, and restores them after a
     await until(async () => (await state(page)).every((n) => !ids.includes(n.id)), 5000, 'the crowd to leave');
   });
 
+  await t.test('badges appear only while two kinds of agent are on the island', async () => {
+    const tags = async () =>
+      JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('.agent-name')].map((e) => [e.textContent, e.dataset.badge || null]))`));
+    await until(async () => (await tags()).length === 1, 10000, 'the earlier crowd tags to clear'); // tags are removed a frame after their agent
+    assert.deepEqual(await tags(), [['Low-cost fun app ideas', null]], 'a single kind has no badges');
+    assert.equal(await post({ id: 'cx-1', event: 'Stop', kind: 'codex', cwd: '/Users/someone/clients/codex-proj' }), 204);
+    const both = await until(async () => {
+      const found = await tags();
+      return found.length === 2 && found.every(([, badge]) => badge) && found;
+    }, 10000, 'badges once a second kind arrives');
+    assert.deepEqual(both.map(([text, badge]) => [text, badge]).sort(), [['Low-cost fun app ideas', 'C'], ['codex-proj', 'X']], 'tag text stays just the label');
+    assert.equal(await post({ id: 'cx-1', event: 'SessionEnd' }), 204);
+    await until(async () => {
+      const found = await tags();
+      return found.length === 1 && found[0][1] === null;
+    }, 10000, 'badges to go away with the second kind');
+  });
+
   await t.test('the process check removes an agent whose process exits', async () => {
     c.kill();
     await until(async () => (await state(page)).every((n) => n.id !== 'sess-c'), 15000, 'the dead agent to leave');
@@ -236,7 +254,7 @@ test('the app starts, tracks agents through a session, and restores them after a
       const s = JSON.parse(fs.readFileSync(path.join(userData, 'settings.json'), 'utf8'));
       return s.agents.length === 1 && s;
     }, 5000, 'settings to record the one live agent');
-    assert.deepEqual(saved.agents, [{ id: 'sess-a', pid: a.pid, project: 'proj-alpha', title: 'Low-cost fun app ideas' }]);
+    assert.deepEqual(saved.agents, [{ id: 'sess-a', pid: a.pid, project: 'proj-alpha', title: 'Low-cost fun app ideas', kind: 'claude' }]);
 
     page.close();
     await stop(app);

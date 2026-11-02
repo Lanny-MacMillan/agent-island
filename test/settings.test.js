@@ -83,3 +83,8 @@ test('fade defaults off, is remembered, and ignores non-booleans', () => {
   assert.equal(parse({ fade: 'yes' }).fade, false);
   assert.equal(parse(serializeSettings({ ...defaults(), fade: true })).fade, true);
 });
+
+test('saved agents keep their kind across a save and load', () => {
+  const state = { ...defaults(), agents: [{ id: 'z', pid: 77, kind: 'codex' }, { id: 'y', pid: 78 }] };
+  assert.deepEqual(parse(serializeSettings(state)).agents, state.agents);
+});
