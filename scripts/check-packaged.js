@@ -5,6 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const net = require('net');
 const { spawn } = require('child_process');
 
 const app = process.argv[2];
@@ -14,7 +15,18 @@ if (!app) {
   process.exit(2);
 }
 const binary = path.join(app, 'Contents', 'MacOS', path.basename(app, '.app'));
-const PORT = 9400 + Math.floor(Math.random() * 400);
+let PORT = 0; // the app's debugging port, chosen free at launch
+
+// A port nothing is using right now, so a busy runner can't collide with a random guess.
+const freePort = () =>
+  new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function page() {
@@ -51,10 +63,20 @@ setTimeout(() => {
 
 (async () => {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'island-packaged-'));
-  const child = spawn(binary, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(scratch, 'data')}`], {
-    env: { ...process.env, HOME: scratch, AGENT_ISLAND_PORT: String(PORT + 1000) },
-    stdio: 'ignore',
+  PORT = await freePort();
+  const bridgePort = await freePort();
+  const child = spawn(binary, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(scratch, 'data')}`, '--enable-logging=stderr'], {
+    env: { ...process.env, HOME: scratch, AGENT_ISLAND_PORT: String(bridgePort) },
+    stdio: ['ignore', 'pipe', 'pipe'],
   });
+  // Keep the app's own output so a failure in CI says why the app did not answer.
+  let output = '';
+  const keep = (d) => (output = (output + d).slice(-6000));
+  child.stdout.on('data', keep);
+  child.stderr.on('data', keep);
+  let exited = null;
+  child.on('exit', (code, signal) => (exited = { code, signal }));
+  child.on('error', (err) => (exited = { code: null, signal: null, error: err.message }));
   let failed = null;
   try {
     // A cold first launch of a freshly built app, or a slow CI runner, can take a while, and the page
@@ -62,7 +84,7 @@ setTimeout(() => {
     let evaluate = null;
     let scene = null;
     let lastError = 'the page never appeared';
-    for (const end = Date.now() + 120000; Date.now() < end && !scene; await sleep(500)) {
+    for (const end = Date.now() + 120000; Date.now() < end && !scene && !exited; await sleep(500)) {
       try {
         evaluate = evaluate || (await page());
         scene = await evaluate('typeof scene !== "undefined" && scene ? scene.name : null');
@@ -71,6 +93,7 @@ setTimeout(() => {
         lastError = err.message;
       }
     }
+    if (exited) throw new Error(`the app exited before its page loaded (code ${exited.code}, signal ${exited.signal}${exited.error ? `, ${exited.error}` : ''})`);
     if (!scene) throw new Error(`no scene loaded within 120s (${lastError})`);
     const base = await evaluate('window.island.getArtBase()');
     const parts = await evaluate('window.island.getCharacterParts().then((p) => p && p.outfits.length)');
@@ -102,6 +125,7 @@ setTimeout(() => {
   }
   if (failed) {
     console.error(`FAIL: ${failed.message}`);
+    console.error(`--- app output (last lines) ---\n${output.split('\n').slice(-40).join('\n') || '(none)'}\n--- app exit: ${exited ? JSON.stringify(exited) : 'still running'}, debug port ${PORT} ---`);
     process.exit(1);
   }
   console.log('OK');
