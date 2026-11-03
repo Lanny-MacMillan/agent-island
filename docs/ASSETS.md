@@ -24,3 +24,6 @@ What that means here:
 - `1_Interiors/16x16`: furniture and room tiles, by theme.
 - `4_User_Interface_Elements`: emote and icon bubbles.
 - `3_Animated_objects`: animated props.
+
+## Packaged builds
+`npm run dist:mac` copies only the images the scenes use (and the 16x16 character layers) into the app. CI fails if any art or built app is tracked in git, now or in history. See `docs/PACKAGING.md`.

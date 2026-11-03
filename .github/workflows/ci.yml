@@ -48,10 +48,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The LimeZu license forbids redistributing the art, so fail if any of it is ever committed.
-      - name: No art files tracked
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The LimeZu license forbids redistributing the art, so fail if any of it, or a built app that
+      # carries it, is tracked now or was in any commit (a file added and later deleted still counts).
+      - name: No art files tracked, now or in history
+        run: (git ls-files; git log --all --name-only --pretty=format:) | node scripts/art-guard.js
+
+  package:
+    name: Unsigned macOS build (no art)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The art pack is absent here, so this builds the drawn-shape fallback and proves packaging works.
+      # Releases are built locally, where the art is, with `npm run dist:mac`.
+      - run: node scripts/stage-art.js
+      - run: npx electron-builder --mac --arm64 --dir -c.mac.identity=- -c.mac.hardenedRuntime=false
+      - name: The build launches and carries no art
+        run: node scripts/check-packaged.js "dist/mac-arm64/Agent Island.app" --expect-no-art
+      - name: No LimeZu files inside the app
         run: |
-          if git ls-files | grep -E '^assets/|modern-interiors|\.aseprite$' ; then
-            echo "Licensed art is tracked in git; see docs/ASSETS.md" >&2
+          if find dist -iname '*modern-interiors*' -o -iname 'Character_Generator' | grep .; then exit 1; fi
+          if npx asar list "dist/mac-arm64/Agent Island.app/Contents/Resources/app.asar" | grep -iE 'modern-interiors|Character_Generator'; then
+            echo "Art found inside the packaged app" >&2
             exit 1
           fi
