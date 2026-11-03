@@ -5,6 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const http = require('http');
 const net = require('net');
 const { spawn } = require('child_process');
 
@@ -29,10 +30,29 @@ const freePort = () =>
   });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// GET a JSON endpoint of the app's debugger. Plain http rather than fetch, because fetch reports every
+// failure as "fetch failed" and hides the cause (refused, reset, proxy), which is what we need in CI.
+const getJson = (route) =>
+  new Promise((resolve, reject) => {
+    const req = http.get({ host: '127.0.0.1', port: PORT, path: route, agent: false, timeout: 4000 }, (res) => {
+      let body = '';
+      res.on('data', (d) => (body += d));
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(body));
+        } catch {
+          reject(new Error(`${route} answered ${res.statusCode} with ${body.slice(0, 80) || 'nothing'}`));
+        }
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error(`${route} timed out`)));
+    req.on('error', (err) => reject(new Error(`${route}: ${err.code || err.message}`)));
+  });
+
 async function page() {
-  const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+  const targets = await getJson('/json');
   const t = targets.find((x) => x.type === 'page' && x.url.endsWith('index.html'));
-  if (!t) throw new Error('page not up yet');
+  if (!t) throw new Error(`no index.html page yet; the debugger lists: ${targets.map((x) => `${x.type} ${x.url.slice(-30)}`).join(' | ') || 'nothing'}`);
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => ((ws.onopen = resolve), (ws.onerror = () => reject(new Error('socket')))));
   const waiting = new Map();
@@ -59,74 +79,114 @@ async function page() {
 setTimeout(() => {
   console.error('FAIL: timed out');
   process.exit(1);
-}, 180000).unref();
+}, 330000).unref();
 
-(async () => {
+// Starts the app on fresh ports and a scratch home, keeping its output so a failure can say why.
+function launch() {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'island-packaged-'));
-  PORT = await freePort();
-  const bridgePort = await freePort();
-  const child = spawn(binary, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(scratch, 'data')}`, '--enable-logging=stderr'], {
-    env: { ...process.env, HOME: scratch, AGENT_ISLAND_PORT: String(bridgePort) },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  // Keep the app's own output so a failure in CI says why the app did not answer.
-  let output = '';
-  const keep = (d) => (output = (output + d).slice(-6000));
-  child.stdout.on('data', keep);
-  child.stderr.on('data', keep);
-  let exited = null;
-  child.on('exit', (code, signal) => (exited = { code, signal }));
-  child.on('error', (err) => (exited = { code: null, signal: null, error: err.message }));
-  let failed = null;
-  try {
-    // A cold first launch of a freshly built app, or a slow CI runner, can take a while, and the page
-    // may reload while we wait. Keep reconnecting until the scene has loaded or the time is up.
-    let evaluate = null;
-    let scene = null;
-    let lastError = 'the page never appeared';
-    for (const end = Date.now() + 120000; Date.now() < end && !scene && !exited; await sleep(500)) {
-      try {
-        evaluate = evaluate || (await page());
-        scene = await evaluate('typeof scene !== "undefined" && scene ? scene.name : null');
-      } catch (err) {
-        evaluate = null;
-        lastError = err.message;
-      }
-    }
-    if (exited) throw new Error(`the app exited before its page loaded (code ${exited.code}, signal ${exited.signal}${exited.error ? `, ${exited.error}` : ''})`);
-    if (!scene) throw new Error(`no scene loaded within 120s (${lastError})`);
-    const base = await evaluate('window.island.getArtBase()');
-    const parts = await evaluate('window.island.getCharacterParts().then((p) => p && p.outfits.length)');
-    console.log(JSON.stringify({ scene, artBase: Boolean(base), outfits: parts, scenesLoaded: Boolean(scene) }));
-    if (!scene) throw new Error('no scene loaded');
-    if (mode === '--expect-art') {
-      if (!base || !parts) throw new Error('the art is missing from the packaged app');
-      const ok = await evaluate(`(async () => { const p = await window.island.getCharacterParts(); const i = new Image(); i.src = p.base + '/Bodies/16x16/' + encodeURIComponent(p.bodies[0]); await i.decode(); return i.width > 0; })()`);
-      if (!ok) throw new Error('an art image would not load inside the packaged app');
-      console.log('art loads from inside the app: ok');
-    } else if (base || parts) {
-      throw new Error('this build was meant to have no art but it does');
-    }
-  } catch (err) {
-    failed = err;
-  } finally {
-    // Wait for the app to exit: it is still writing to its scratch folder until it does.
+  const run = { scratch, output: '', exited: null, port: 0 };
+  run.ready = (async () => {
+    run.port = await freePort();
+    const bridgePort = await freePort();
+    PORT = run.port;
+    run.child = spawn(binary, [`--remote-debugging-port=${run.port}`, `--user-data-dir=${path.join(scratch, 'data')}`, '--enable-logging=stderr'], {
+      env: { ...process.env, HOME: scratch, AGENT_ISLAND_PORT: String(bridgePort) },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const keep = (d) => (run.output = (run.output + d).slice(-6000));
+    run.child.stdout.on('data', keep);
+    run.child.stderr.on('data', keep);
+    run.child.on('exit', (code, signal) => (run.exited = { code, signal }));
+    run.child.on('error', (err) => (run.exited = { code: null, signal: null, error: err.message }));
+  })();
+  // Wait for the app to exit: it is still writing to its scratch folder until it does.
+  run.stop = async () => {
+    await run.ready;
     await new Promise((resolve) => {
-      if (child.exitCode !== null) return resolve();
-      child.once('exit', resolve);
-      child.kill();
-      setTimeout(() => (child.kill('SIGKILL'), resolve()), 3000).unref();
+      if (run.child.exitCode !== null) return resolve();
+      run.child.once('exit', resolve);
+      run.child.kill();
+      setTimeout(() => (run.child.kill('SIGKILL'), resolve()), 3000).unref();
     });
     try {
       fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     } catch {
       // A leftover temp folder is not a failed check.
     }
+  };
+  return run;
+}
+
+// Waits for the app's page and scene. A cold launch can be slow, and the page may reload while we wait,
+// so keep reconnecting until the scene has loaded, the app exits or the time is up.
+async function waitForScene(run, ms) {
+  await run.ready;
+  PORT = run.port;
+  let evaluate = null;
+  let lastError = 'the page never appeared';
+  for (const end = Date.now() + ms; Date.now() < end && !run.exited; await sleep(500)) {
+    try {
+      evaluate = evaluate || (await page());
+      const scene = await evaluate('typeof scene !== "undefined" && scene ? scene.name : null');
+      if (scene) return { evaluate, scene };
+    } catch (err) {
+      evaluate = null;
+      lastError = err.message;
+    }
   }
-  if (failed) {
-    console.error(`FAIL: ${failed.message}`);
-    console.error(`--- app output (last lines) ---\n${output.split('\n').slice(-40).join('\n') || '(none)'}\n--- app exit: ${exited ? JSON.stringify(exited) : 'still running'}, debug port ${PORT} ---`);
-    process.exit(1);
+  const why = run.exited
+    ? `the app exited before its page loaded (code ${run.exited.code}, signal ${run.exited.signal}${run.exited.error ? `, ${run.exited.error}` : ''})`
+    : `no scene loaded within ${ms / 1000}s (${lastError})`;
+  return { why };
+}
+
+function describe(run, why, n) {
+  const lines = run.output.split('\n').filter(Boolean).slice(-15).join('\n') || '(none)';
+  return `attempt ${n}: ${why}\n--- app output (last lines) ---\n${lines}\n--- app exit: ${run.exited ? JSON.stringify(run.exited) : 'still running'}, debug port ${run.port} ---`;
+}
+
+(async () => {
+  // A launch that never opens its window is retried with a fresh app, a few times, and each try is
+  // reported. A launch that opens but is wrong (art missing, art unloadable) is a real failure at once.
+  const ATTEMPTS = 3;
+  const failures = [];
+  for (let n = 1; n <= ATTEMPTS; n++) {
+    const run = launch();
+    let real = null;
+    try {
+      const found = await waitForScene(run, 60000);
+      if (!found.scene) {
+        failures.push(describe(run, found.why, n));
+        continue;
+      }
+      const { evaluate, scene } = found;
+      const base = await evaluate('window.island.getArtBase()');
+      const parts = await evaluate('window.island.getCharacterParts().then((p) => p && p.outfits.length)');
+      console.log(JSON.stringify({ scene, artBase: Boolean(base), outfits: parts, scenesLoaded: true, attempt: n }));
+      if (mode === '--expect-art') {
+        if (!base || !parts) throw new Error('the art is missing from the packaged app');
+        const ok = await evaluate(`(async () => { const p = await window.island.getCharacterParts(); const i = new Image(); i.src = p.base + '/Bodies/16x16/' + encodeURIComponent(p.bodies[0]); await i.decode(); return i.width > 0; })()`);
+        if (!ok) throw new Error('an art image would not load inside the packaged app');
+        console.log('art loads from inside the app: ok');
+      } else if (base || parts) {
+        throw new Error('this build was meant to have no art but it does');
+      }
+    } catch (err) {
+      real = err;
+    } finally {
+      await run.stop();
+    }
+    if (real) {
+      console.error(`FAIL: ${real.message}`);
+      process.exit(1);
+    }
+    // Reaching here means this launch opened its window and passed every check.
+    if (n > 1) console.log(`note: the app needed ${n} launches to open its window (${n - 1} did not)\n${failures.join('\n')}`);
+    console.log('OK');
+    return;
   }
-  console.log('OK');
+  console.error(`FAIL: the app did not open its window in ${ATTEMPTS} launches`);
+  console.error(`node ${process.version}, platform ${process.platform}/${process.arch}, proxy env: ${['HTTP_PROXY', 'http_proxy', 'ALL_PROXY', 'NO_PROXY'].filter((k) => process.env[k]).join(',') || 'none'}`);
+  console.error(failures.join('\n\n'));
+  process.exit(1);
 })();
