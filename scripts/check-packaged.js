@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 const net = require('net');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 
 const app = process.argv[2];
 const mode = process.argv[3] || '--expect-art';
@@ -140,9 +140,33 @@ async function waitForScene(run, ms) {
   return { why };
 }
 
-function describe(run, why, n) {
+// Raw TCP connect, to tell "nothing is listening" from "something answers but not HTTP".
+const tryConnect = (host, port) =>
+  new Promise((resolve) => {
+    const sock = net.connect({ host, port, timeout: 3000 });
+    sock.once('connect', () => (sock.destroy(), resolve(`${host} connects`)));
+    sock.once('timeout', () => (sock.destroy(), resolve(`${host} timed out`)));
+    sock.once('error', (err) => resolve(`${host} ${err.code || err.message}`));
+  });
+
+// What the machine says about the app and its port, for the log when a launch fails.
+async function diagnose(run) {
+  const sh = (cmd, args) => {
+    const r = spawnSync(cmd, args, { encoding: 'utf8', timeout: 8000 });
+    return (r.stdout || r.stderr || `(${cmd} gave nothing)`).trim().split('\n').slice(0, 14).join('\n');
+  };
+  const connects = await Promise.all(['127.0.0.1', '::1', 'localhost'].map((h) => tryConnect(h, run.port)));
+  return [
+    `connect tests: ${connects.join('; ')}`,
+    `who has port ${run.port}:\n${sh('lsof', ['-nP', `-iTCP:${run.port}`])}`,
+    `app processes:\n${sh('sh', ['-c', "ps -axo pid,ppid,stat,etime,command | grep -i 'Agent Island' | grep -v grep | cut -c1-170"])}`,
+    `listening sockets of the app:\n${sh('sh', ['-c', "lsof -nP -iTCP -sTCP:LISTEN 2>/dev/null | grep -i 'Agent' | head -8"])}`,
+  ].join('\n');
+}
+
+function describe(run, why, n, extra = '') {
   const lines = run.output.split('\n').filter(Boolean).slice(-15).join('\n') || '(none)';
-  return `attempt ${n}: ${why}\n--- app output (last lines) ---\n${lines}\n--- app exit: ${run.exited ? JSON.stringify(run.exited) : 'still running'}, debug port ${run.port} ---`;
+  return `attempt ${n}: ${why}\n--- app output (last lines) ---\n${lines}\n--- app exit: ${run.exited ? JSON.stringify(run.exited) : 'still running'}, debug port ${run.port} ---${extra ? `\n${extra}` : ''}`;
 }
 
 (async () => {
@@ -156,7 +180,7 @@ function describe(run, why, n) {
     try {
       const found = await waitForScene(run, 60000);
       if (!found.scene) {
-        failures.push(describe(run, found.why, n));
+        failures.push(describe(run, found.why, n, await diagnose(run)));
         continue;
       }
       const { evaluate, scene } = found;
