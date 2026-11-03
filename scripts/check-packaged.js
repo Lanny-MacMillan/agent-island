@@ -89,6 +89,11 @@ function launch() {
     run.port = await freePort();
     const bridgePort = await freePort();
     PORT = run.port;
+    // Don't pop the first-run "Connect to Claude Code?" dialog: it is a modal alert that blocks the
+    // app's main thread until someone clicks it, which nobody does on a CI runner. The smoke test
+    // seeds its settings the same way. HOME is the scratch folder, so no real settings are read.
+    fs.mkdirSync(path.join(scratch, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(scratch, 'data', 'settings.json'), JSON.stringify({ askedAboutHooks: true }));
     run.child = spawn(binary, [`--remote-debugging-port=${run.port}`, `--user-data-dir=${path.join(scratch, 'data')}`, '--enable-logging=stderr'], {
       env: { ...process.env, HOME: scratch, AGENT_ISLAND_PORT: String(bridgePort) },
       stdio: ['ignore', 'pipe', 'pipe'],
