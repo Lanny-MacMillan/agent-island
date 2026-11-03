@@ -149,6 +149,18 @@ const tryConnect = (host, port) =>
     sock.once('error', (err) => resolve(`${host} ${err.code || err.message}`));
   });
 
+// A short stack sample of the app's main process: if the main thread is blocked in a system call, this
+// names it. The debug port accepting a connection but never answering is what a blocked process looks like.
+function mainThread(run) {
+  if (process.platform !== 'darwin' || !run.child || run.exited) return '(not available)';
+  const r = spawnSync('sample', [String(run.child.pid), '1', '-mayDie'], { encoding: 'utf8', timeout: 30000 });
+  const text = r.stdout || r.stderr || '';
+  const start = text.indexOf('Call graph:');
+  const lines = (start >= 0 ? text.slice(start) : text).split('\n').filter((l) => l.trim());
+  // The first thread listed is the main one; keep its deepest frames, which are the interesting ones.
+  return lines.slice(0, 60).map((l) => l.slice(0, 160)).join('\n') || '(sample gave nothing)';
+}
+
 // What the machine says about the app and its port, for the log when a launch fails.
 async function diagnose(run) {
   const sh = (cmd, args) => {
@@ -161,6 +173,7 @@ async function diagnose(run) {
     `who has port ${run.port}:\n${sh('lsof', ['-nP', `-iTCP:${run.port}`])}`,
     `app processes:\n${sh('sh', ['-c', "ps -axo pid,ppid,stat,etime,command | grep -i 'Agent Island' | grep -v grep | cut -c1-170"])}`,
     `listening sockets of the app:\n${sh('sh', ['-c', "lsof -nP -iTCP -sTCP:LISTEN 2>/dev/null | grep -i 'Agent' | head -8"])}`,
+    `main thread of the app (macOS sample, where it is stuck):\n${mainThread(run)}`,
   ].join('\n');
 }
 
@@ -184,6 +197,7 @@ function describe(run, why, n, extra = '') {
         continue;
       }
       const { evaluate, scene } = found;
+      if (process.argv.includes('--diagnose')) console.log(await diagnose(run));
       const base = await evaluate('window.island.getArtBase()');
       const parts = await evaluate('window.island.getCharacterParts().then((p) => p && p.outfits.length)');
       console.log(JSON.stringify({ scene, artBase: Boolean(base), outfits: parts, scenesLoaded: true, attempt: n }));
