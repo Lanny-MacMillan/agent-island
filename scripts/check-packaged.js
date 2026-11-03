@@ -32,7 +32,10 @@ async function page() {
   return (expression) =>
     new Promise((resolve, reject) => {
       const n = ++id;
+      // A page that reloads mid-call never answers, so every call gets its own deadline.
+      const timer = setTimeout(() => reject(new Error(`no answer to ${expression.slice(0, 40)}`)), 5000);
       waiting.set(n, (m) => {
+        clearTimeout(timer);
         if (m.error) reject(new Error(m.error.message));
         else if (m.result.exceptionDetails) reject(new Error(m.result.exceptionDetails.exception?.description || m.result.exceptionDetails.text));
         else resolve(m.result.result.value);
@@ -44,7 +47,7 @@ async function page() {
 setTimeout(() => {
   console.error('FAIL: timed out');
   process.exit(1);
-}, 90000).unref();
+}, 180000).unref();
 
 (async () => {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'island-packaged-'));
@@ -54,14 +57,21 @@ setTimeout(() => {
   });
   let failed = null;
   try {
-    let evaluate;
-    for (let i = 0; i < 100 && !evaluate; i++) {
-      try { evaluate = await page(); } catch { await sleep(200); }
+    // A cold first launch of a freshly built app, or a slow CI runner, can take a while, and the page
+    // may reload while we wait. Keep reconnecting until the scene has loaded or the time is up.
+    let evaluate = null;
+    let scene = null;
+    let lastError = 'the page never appeared';
+    for (const end = Date.now() + 120000; Date.now() < end && !scene; await sleep(500)) {
+      try {
+        evaluate = evaluate || (await page());
+        scene = await evaluate('typeof scene !== "undefined" && scene ? scene.name : null');
+      } catch (err) {
+        evaluate = null;
+        lastError = err.message;
+      }
     }
-    if (!evaluate) throw new Error('the packaged app never showed its page');
-    // A cold first launch of a freshly built app can take several seconds.
-    for (let i = 0; i < 200 && !(await evaluate('typeof scene !== "undefined" && scene !== null')); i++) await sleep(200);
-    const scene = await evaluate('scene && scene.name');
+    if (!scene) throw new Error(`no scene loaded within 120s (${lastError})`);
     const base = await evaluate('window.island.getArtBase()');
     const parts = await evaluate('window.island.getCharacterParts().then((p) => p && p.outfits.length)');
     console.log(JSON.stringify({ scene, artBase: Boolean(base), outfits: parts, scenesLoaded: Boolean(scene) }));
@@ -77,8 +87,18 @@ setTimeout(() => {
   } catch (err) {
     failed = err;
   } finally {
-    child.kill();
-    fs.rmSync(scratch, { recursive: true, force: true });
+    // Wait for the app to exit: it is still writing to its scratch folder until it does.
+    await new Promise((resolve) => {
+      if (child.exitCode !== null) return resolve();
+      child.once('exit', resolve);
+      child.kill();
+      setTimeout(() => (child.kill('SIGKILL'), resolve()), 3000).unref();
+    });
+    try {
+      fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch {
+      // A leftover temp folder is not a failed check.
+    }
   }
   if (failed) {
     console.error(`FAIL: ${failed.message}`);
