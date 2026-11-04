@@ -12,7 +12,7 @@ childProcess.execFile = (file, args, cb) => {
   cb(err, out);
 };
 const { resolveAgentPid, PORT } = require('../src/bridge');
-const hooks = require('../src/hooks');
+const hooks = require('./posix-hooks');
 
 const ALL = ['darwin', 'linux', 'win32'];
 

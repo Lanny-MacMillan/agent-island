@@ -12,7 +12,7 @@ function withHome(settings, fn) {
   const savedProfile = process.env.USERPROFILE;
   process.env.HOME = home;
   process.env.USERPROFILE = home; // os.homedir() reads this one on Windows
-  const hooks = require('../src/hooks');
+  const hooks = require('./posix-hooks');
   if (settings !== undefined) {
     fs.mkdirSync(path.join(home, '.claude'));
     fs.writeFileSync(hooks.settingsPath(), typeof settings === 'string' ? settings : JSON.stringify(settings));
