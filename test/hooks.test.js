@@ -9,7 +9,9 @@ const path = require('path');
 function withHome(settings, fn) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'island-hooks-'));
   const saved = process.env.HOME;
+  const savedProfile = process.env.USERPROFILE;
   process.env.HOME = home;
+  process.env.USERPROFILE = home; // os.homedir() reads this one on Windows
   const hooks = require('../src/hooks');
   if (settings !== undefined) {
     fs.mkdirSync(path.join(home, '.claude'));
@@ -19,6 +21,8 @@ function withHome(settings, fn) {
     return fn(hooks, () => JSON.parse(fs.readFileSync(hooks.settingsPath(), 'utf8')));
   } finally {
     process.env.HOME = saved;
+    if (savedProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = savedProfile;
     fs.rmSync(home, { recursive: true, force: true });
   }
 }

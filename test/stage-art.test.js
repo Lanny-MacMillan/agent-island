@@ -50,7 +50,7 @@ test('stage copies only what is used and reports a missing image', () => {
   assert.deepEqual(result.missing, ['1_Interiors/gone.png']);
   const out = [];
   (function walk(d) {
-    for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : out.push(path.relative(target, path.join(d, e.name)));
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : out.push(path.relative(target, path.join(d, e.name)).split(path.sep).join('/'));
   })(target);
   assert.deepEqual(out.sort(), [
     '1_Interiors/used.png', `${gen}/Accessories/16x16/Accessory_15_Glasses_01.png`, `${gen}/Bodies/16x16/b.png`,
