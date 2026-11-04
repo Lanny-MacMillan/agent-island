@@ -94,5 +94,14 @@ test('the art guard flags the pack, staged art and built apps but not our own fi
     'art.aseprite', 'assets/modern-interiors/LICENSE.txt', 'build-art/x.png', 'dist/Agent-Island-0.1.0-arm64.zip',
     'tools/Character_Generator/a.png', 'x/Agent Island.app/Contents/Info.plist',
   ].sort());
-  assert.deepEqual(offenders(['scenes/office.json', 'src/assets.js', 'build-resources/icon.icns']), []);
+  assert.deepEqual(offenders(['scenes/office.json', 'src/assets.js', 'build-resources/icon.icns', 'build-resources/icon.png', 'src/icons/tray.png']), []);
+});
+
+test('the art guard also flags Windows and Linux builds', () => {
+  const { offenders } = require('../scripts/art-guard');
+  const builds = [
+    'Agent Island Setup 0.1.0.exe', 'out/Agent-Island-0.1.0.msi', 'Agent-Island-0.1.0-linux-x64.AppImage', 'Agent-Island-0.1.0-linux-x64.tar.gz',
+    'x/agent-island_0.1.0_amd64.deb', 'dist/win-unpacked/resources/app.asar', 'linux-unpacked/agent-island',
+  ];
+  assert.deepEqual(offenders(builds).sort(), builds.slice().sort());
 });
