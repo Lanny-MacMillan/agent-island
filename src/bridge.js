@@ -4,18 +4,20 @@ const { execFile } = require('child_process');
 const PORT = 4747;
 const MAX_BODY = 64 * 1024;
 
-const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'fish']);
+const platform = require('./platform');
 
 // The hook's $PPID is the shell that runs the hook command, which can be a short-lived wrapper
-// around the agent. Walk up past shells so the pid we watch is the agent itself.
-function resolveAgentPid(pid, hops = 4) {
+// around the agent. Walk up past shells so the pid we watch is the agent itself. `os` is the
+// platform to look processes up on (a `process.platform` string); tests pass the others.
+function resolveAgentPid(pid, hops = 4, os = process.platform) {
   return new Promise((resolve) => {
     if (!Number.isInteger(pid) || pid <= 1 || hops === 0) return resolve(null);
-    execFile('ps', ['-o', 'ppid=,comm=', '-p', String(pid)], (err, out) => {
+    const { file, args } = platform.lookupCommand(os, pid);
+    execFile(file, args, (err, out) => {
       if (err) return resolve(null);
-      const [ppid, ...rest] = out.trim().split(/\s+/);
-      const name = rest.join(' ').split('/').pop().replace(/^-/, '');
-      if (SHELLS.has(name)) resolveAgentPid(Number(ppid), hops - 1).then(resolve);
+      const proc = platform.parseLookup(os, out);
+      if (!proc) return resolve(null);
+      if (platform.isShell(os, proc.name)) resolveAgentPid(proc.ppid, hops - 1, os).then(resolve);
       else resolve(pid);
     });
   });
