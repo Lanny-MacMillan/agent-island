@@ -1,3 +1,6 @@
+// Hook mode (`--hook <kind>`, used by Windows hooks) forwards one event and exits; it must not start the app.
+if (require('./hook-runner').maybeRunHook(process.argv)) return;
+
 const { app, BrowserWindow, Notification, screen, globalShortcut, ipcMain, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');

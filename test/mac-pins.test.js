@@ -40,7 +40,7 @@ const tray = require('../src/tray');
 Module._load = realLoad;
 
 const { SHORTCUTS } = require('../src/shortcuts');
-const hooks = require('../src/hooks');
+const hooks = require('./posix-hooks');
 
 const commandOf = (h) => h.previewHooks().hooks.SessionStart[0].hooks[0].command;
 
