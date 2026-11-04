@@ -9,7 +9,8 @@
     "test:smoke": "node --test --test-concurrency=1 test/smoke/*.smoke.js",
     "stage-art": "node scripts/stage-art.js",
     "dist:mac": "node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.identity=- -c.mac.hardenedRuntime=false",
-    "dist:mac:signed": "node scripts/require-signing.js && node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.notarize=true"
+    "dist:mac:signed": "node scripts/require-signing.js && node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.notarize=true",
+    "dist:win": "node scripts/stage-art.js --require-art && electron-builder --win zip nsis --x64"
   },
   "license": "MIT",
   "private": true,
@@ -59,6 +60,21 @@
       "entitlements": "build-resources/entitlements.mac.plist",
       "entitlementsInherit": "build-resources/entitlements.mac.plist",
       "notarize": false
+    },
+    "win": {
+      "icon": "build-resources/icon.png",
+      "target": [
+        "zip",
+        "nsis"
+      ],
+      "artifactName": "Agent-Island-${version}-win-${arch}.${ext}",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Agent-Island-Setup-${version}-win-${arch}.${ext}",
+      "deleteAppDataOnUninstall": false
     }
   }
 }

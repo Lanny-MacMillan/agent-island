@@ -144,7 +144,7 @@ The code is split so the logic is testable without a window: `slots.js` and `beh
 
 ## Status
 
-A work in progress, macOS only for now. The hook command uses `curl` and `ps`, and the dock and menu-bar behavior is built for macOS. It is unsigned, so a downloaded build would need a signing and notarization step before it can be shared. Issues and ideas are welcome.
+A work in progress. macOS is the supported platform. **Windows and Linux builds are experimental**: they are unsigned (Windows SmartScreen will warn; choose More info, then Run anyway), have had little testing on real machines, and the tray, always-on-top and click-through behavior may differ from macOS. On Windows the hooks run the app itself in a small hook mode instead of `curl`, and the process check uses PowerShell. Issues and ideas are welcome.
 
 ## License
 

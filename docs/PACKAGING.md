@@ -53,3 +53,15 @@ with a clear message if anything below is missing, because electron-builder woul
 - `art-guard` fails if the art, staged art or a built app (`.zip`, `.asar`, `.app`) is tracked now or in any
   commit in history.
 - `package` builds the app without the art on macOS, launches it, and fails if any LimeZu file is inside.
+- `package-windows` builds the Windows zip and installer without the art on a Windows runner, launches the
+  unpacked app and fails if any LimeZu file is inside.
+
+## Windows (experimental)
+
+    npm run dist:win
+
+Needs the art pack locally (`--require-art`) and makes `dist/Agent-Island-<version>-win-x64.zip` and
+`dist/Agent-Island-Setup-<version>-win-x64.exe`. The unpacked app also cross-builds from a Mac with
+`npx electron-builder --win dir --x64`. Builds are unsigned, so Windows SmartScreen warns on first run
+(More info, then Run anyway). A build that carries the art is for testers only: never commit it or put it in
+the repo. The agents' hooks run `Agent Island.exe --hook <agent>`, and the process check uses PowerShell.
