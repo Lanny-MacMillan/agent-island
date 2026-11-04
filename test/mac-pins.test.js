@@ -77,14 +77,14 @@ test('hook event lists and settings paths are unchanged', () => {
 });
 
 // --- (b) ps lookup ---
-test('process lookup runs exactly `ps -o ppid=,comm= -p <pid>`', async () => {
+test('process lookup runs exactly `ps -o ppid=,comm= -p <pid>`', { skip: process.platform === 'win32' && 'Windows looks processes up with PowerShell (see platform.test.js)' }, async () => {
   calls.length = 0;
   psOutput = { 500: '  400 claude\n' };
   assert.equal(await resolveAgentPid(500), 500);
   assert.deepEqual(calls, [['ps', ['-o', 'ppid=,comm=', '-p', '500']]]);
 });
 
-test('process lookup skips sh, bash, zsh, dash and fish (and login-shell dashes) up to the agent', async () => {
+test('process lookup skips sh, bash, zsh, dash and fish (and login-shell dashes) up to the agent', { skip: process.platform === 'win32' && 'Windows looks processes up with PowerShell (see platform.test.js)' }, async () => {
   for (const shell of ['sh', 'bash', 'zsh', 'dash', 'fish', '-zsh', '/bin/bash']) {
     calls.length = 0;
     psOutput = { 700: `  600 ${shell}\n`, 600: '  1 node\n' };
@@ -93,12 +93,12 @@ test('process lookup skips sh, bash, zsh, dash and fish (and login-shell dashes)
   }
 });
 
-test('process lookup keeps the name when it has spaces, and uses the last path part', async () => {
+test('process lookup keeps the name when it has spaces, and uses the last path part', { skip: process.platform === 'win32' && 'Windows looks processes up with PowerShell (see platform.test.js)' }, async () => {
   psOutput = { 800: '  1 /Applications/Some App/claude\n' };
   assert.equal(await resolveAgentPid(800), 800);
 });
 
-test('process lookup gives up after 4 hops, on ps errors, and on pids <= 1 or non-integers', async () => {
+test('process lookup gives up after 4 hops, on ps errors, and on pids <= 1 or non-integers', { skip: process.platform === 'win32' && 'Windows looks processes up with PowerShell (see platform.test.js)' }, async () => {
   psOutput = { 10: '  9 sh\n', 9: '  8 sh\n', 8: '  7 sh\n', 7: '  6 sh\n', 6: '  5 sh\n' };
   calls.length = 0;
   assert.equal(await resolveAgentPid(10), null);

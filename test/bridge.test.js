@@ -27,7 +27,7 @@ async function withBridge(fn) {
   }
 }
 const until = async (cond) => {
-  for (let i = 0; i < 100 && !cond(); i++) await new Promise((r) => setTimeout(r, 20));
+  for (let i = 0; i < (process.platform === 'win32' ? 600 : 100) && !cond(); i++) await new Promise((r) => setTimeout(r, 20));
 };
 
 test('a hook event is accepted and reported', async () => {
@@ -119,6 +119,7 @@ test('only the folder name of cwd is passed on, never the full path', async () =
   });
 });
 
+const restore = (k, v) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
 test('the session title is read from the transcript for turn events only, and only under ~/.claude/projects', async () => {
   const fs = require('fs'), os = require('os'), path = require('path');
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'island-bridge-home-'));
@@ -129,7 +130,9 @@ test('the session title is read from the transcript for turn events only, and on
   const outside = path.join(home, 'other.jsonl');
   fs.writeFileSync(outside, '{"aiTitle":"leaked"}\n');
   const oldHome = process.env.HOME;
+  const oldProfile = process.env.USERPROFILE;
   process.env.HOME = home;
+  process.env.USERPROFILE = home;
   try {
     await withBridge(async (port, events) => {
       const send = (event, file) => post(port, JSON.stringify({ session_id: 's', hook_event_name: event, transcript_path: file }));
@@ -143,7 +146,8 @@ test('the session title is read from the transcript for turn events only, and on
       assert.equal(title('Notification'), null);
     });
   } finally {
-    process.env.HOME = oldHome;
+    restore('HOME', oldHome);
+    restore('USERPROFILE', oldProfile);
     fs.rmSync(home, { recursive: true, force: true });
   }
 });

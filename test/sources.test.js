@@ -10,7 +10,7 @@ const roots = ['src', 'scripts'];
 for (const dir of roots) {
   for (const file of fs.readdirSync(path.join(__dirname, '..', dir)).filter((f) => f.endsWith('.js'))) {
     test(`${dir}/${file} parses`, () => {
-      const code = fs.readFileSync(path.join(__dirname, '..', dir, file), 'utf8').replace(/^#!.*\n/, '');
+      const code = fs.readFileSync(path.join(__dirname, '..', dir, file), 'utf8').replace(/^#!.*\r?\n/, '');
       assert.doesNotThrow(() => new vm.Script(`(function(){${code}\n})`, { filename: file }));
     });
   }
