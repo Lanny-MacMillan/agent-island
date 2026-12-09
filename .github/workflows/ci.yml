@@ -3,7 +3,15 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+
+# The repo is private, so macOS minutes bill at 10x and Windows at 2x. A newer push to the same
+# branch cancels the older run instead of paying for both.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -12,11 +20,18 @@ jobs:
   test:
     name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        node: [22, 24]
+        # Node 22 everywhere; Node 24 only on Linux, where minutes are cheap. GitHub's hosted macOS
+        # runners are often not assigned at all, so pull requests leave macOS out (run `npm test`
+        # locally); pushes to main add it back.
+        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest","macos-latest","windows-latest"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
+        node: [22]
+        include:
+          - os: ubuntu-latest
+            node: 24
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,6 +44,9 @@ jobs:
 
   smoke:
     name: Electron smoke test (macOS)
+    # macOS minutes are the costly ones: run this on main only, and locally before merging
+    # (`npm run test:smoke`, and the build steps below).
+    if: github.event_name == 'push'
     runs-on: macos-latest
     timeout-minutes: 10
     steps:
@@ -60,6 +78,9 @@ jobs:
 
   package:
     name: Unsigned macOS build (no art)
+    # macOS minutes are the costly ones: run this on main only, and locally before merging
+    # (`npm run test:smoke`, and the build steps below).
+    if: github.event_name == 'push'
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
