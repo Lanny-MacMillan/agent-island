@@ -52,9 +52,18 @@ with a clear message if anything below is missing, because electron-builder woul
 
 - `art-guard` fails if the art, staged art or a built app (`.zip`, `.asar`, `.app`) is tracked now or in any
   commit in history.
-- `package` builds the app without the art on macOS, launches it, and fails if any LimeZu file is inside.
+- `package-linux` builds the AppImage and tar.gz without the art, launches the unpacked app under a virtual
+  display and fails if any LimeZu file is inside. It runs on every pull request.
 - `package-windows` builds the Windows zip and installer without the art on a Windows runner, launches the
-  unpacked app and fails if any LimeZu file is inside.
+  unpacked app and fails if any LimeZu file is inside. Windows minutes bill at 2x, so it runs on pushes to
+  main only.
+- There are no macOS jobs: GitHub's hosted macOS runners were rarely assigned. Before merging, check the
+  Mac build locally, on a checkout without the art:
+
+      npm test && npm run test:smoke
+      node scripts/stage-art.js
+      npx electron-builder --mac --arm64 --dir -c.mac.identity=- -c.mac.hardenedRuntime=false --publish never
+      node scripts/check-packaged.js "dist/mac-arm64/Agent Island.app" --expect-no-art
 
 ## Windows (experimental)
 
