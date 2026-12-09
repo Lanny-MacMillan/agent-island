@@ -93,7 +93,7 @@ jobs:
       # The art pack is absent here, so this builds the drawn-shape fallback and proves packaging works.
       # Releases are built locally, where the art is, with `npm run dist:mac`.
       - run: node scripts/stage-art.js
-      - run: npx electron-builder --mac --arm64 --dir -c.mac.identity=- -c.mac.hardenedRuntime=false
+      - run: npx electron-builder --mac --arm64 --dir -c.mac.identity=- -c.mac.hardenedRuntime=false --publish never
       - name: The build launches and carries no art
         run: node scripts/check-packaged.js "dist/mac-arm64/Agent Island.app" --expect-no-art
       - name: No LimeZu files inside the app
@@ -118,11 +118,11 @@ jobs:
       # The art pack is absent here, so this builds the drawn-shape fallback and proves packaging works.
       # Releases are built locally, where the art is, with `npm run dist:linux`.
       - run: node scripts/stage-art.js
-      - run: npx electron-builder --linux AppImage tar.gz --x64
+      - run: npx electron-builder --linux AppImage tar.gz --x64 --publish never
       - name: The unpacked build launches (under a virtual display) and carries no art
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgbm1 libasound2t64 >/dev/null
-          npx electron-builder --linux dir --x64
+          npx electron-builder --linux dir --x64 --publish never
           xvfb-run -a node scripts/check-packaged.js dist/linux-unpacked/agent-island --expect-no-art
       - name: No LimeZu files inside the build
         run: |
@@ -148,10 +148,10 @@ jobs:
       # The art pack is absent here, so this builds the drawn-shape fallback and proves packaging works.
       # Releases are built locally, where the art is, with `npm run dist:win`.
       - run: node scripts/stage-art.js
-      - run: npx electron-builder --win zip nsis --x64
+      - run: npx electron-builder --win zip nsis --x64 --publish never
       - name: The unpacked build launches and carries no art
         run: |
-          npx electron-builder --win dir --x64
+          npx electron-builder --win dir --x64 --publish never
           node scripts/check-packaged.js "dist/win-unpacked/Agent Island.exe" --expect-no-art
       - name: No LimeZu files inside the build
         shell: bash
