@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Launches a packaged build and checks it ran and, when it carries the art, that the art loads from
 // inside the app. Usage: node scripts/check-packaged.js "dist/mac-arm64/Agent Island.app" [--expect-art|--expect-no-art]
+// (on Linux or Windows pass the executable, e.g. dist/linux-unpacked/agent-island)
 // Runs against a scratch HOME and user-data folder, never your settings. Close is automatic.
 const fs = require('fs');
 const os = require('os');
@@ -15,7 +16,8 @@ if (!app) {
   console.error('usage: check-packaged.js <path to Agent Island.app> [--expect-art|--expect-no-art]');
   process.exit(2);
 }
-const binary = path.join(app, 'Contents', 'MacOS', path.basename(app, '.app'));
+// A macOS .app is a folder; on Linux and Windows the path names the executable itself.
+const binary = app.endsWith('.app') ? path.join(app, 'Contents', 'MacOS', path.basename(app, '.app')) : app;
 let PORT = 0; // the app's debugging port, chosen free at launch
 
 // A port nothing is using right now, so a busy runner can't collide with a random guess.
@@ -94,8 +96,10 @@ function launch() {
     // seeds its settings the same way. HOME is the scratch folder, so no real settings are read.
     fs.mkdirSync(path.join(scratch, 'data'), { recursive: true });
     fs.writeFileSync(path.join(scratch, 'data', 'settings.json'), JSON.stringify({ askedAboutHooks: true }));
-    run.child = spawn(binary, [`--remote-debugging-port=${run.port}`, `--user-data-dir=${path.join(scratch, 'data')}`, '--enable-logging=stderr'], {
-      env: { ...process.env, HOME: scratch, AGENT_ISLAND_PORT: String(bridgePort) },
+    // A fresh Linux unpack has no setuid chrome-sandbox, which a CI runner can't grant; this is only the check.
+    const flags = process.platform === 'linux' ? ['--no-sandbox'] : [];
+    run.child = spawn(binary, [`--remote-debugging-port=${run.port}`, `--user-data-dir=${path.join(scratch, 'data')}`, '--enable-logging=stderr', ...flags], {
+      env: { ...process.env, HOME: scratch, USERPROFILE: scratch, AGENT_ISLAND_PORT: String(bridgePort) },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     const keep = (d) => (run.output = (run.output + d).slice(-6000));

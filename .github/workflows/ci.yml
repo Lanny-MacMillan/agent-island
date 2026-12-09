@@ -103,3 +103,31 @@ jobs:
             echo "Art found inside the packaged app" >&2
             exit 1
           fi
+
+  package-linux:
+    name: Linux build (no art)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The art pack is absent here, so this builds the drawn-shape fallback and proves packaging works.
+      # Releases are built locally, where the art is, with `npm run dist:linux`.
+      - run: node scripts/stage-art.js
+      - run: npx electron-builder --linux AppImage tar.gz --x64
+      - name: The unpacked build launches (under a virtual display) and carries no art
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgbm1 libasound2t64 >/dev/null
+          npx electron-builder --linux dir --x64
+          xvfb-run -a node scripts/check-packaged.js dist/linux-unpacked/agent-island --expect-no-art
+      - name: No LimeZu files inside the build
+        run: |
+          if find dist -iname '*modern-interiors*' -o -iname 'Character_Generator' | grep .; then exit 1; fi
+          if npx asar list dist/linux-unpacked/resources/app.asar | grep -iE 'modern-interiors|Character_Generator'; then
+            echo "Art found inside the packaged app" >&2
+            exit 1
+          fi

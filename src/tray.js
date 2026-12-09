@@ -1,9 +1,11 @@
 const { Tray, Menu, nativeImage, dialog, shell, app, screen } = require('electron');
 const path = require('path');
 const { loadScene } = require('./scene');
+const platform = require('./platform');
 
-// A one-color "template" image: macOS tints it for light and dark menu bars. The @2x file beside
-// it is picked up automatically on retina displays.
+// macOS uses a one-color "template" image that it tints for light and dark menu bars; Windows and Linux
+// get an ordinary colored icon (platform.trayIcon decides). The @2x file beside each is picked up
+// automatically on high-density displays. ICON is the macOS file, kept as it always was.
 const ICON = path.join(__dirname, 'icons', 'trayTemplate.png');
 const CREDIT_URL = 'https://limezu.itch.io/moderninteriors';
 
@@ -127,8 +129,9 @@ function buildTemplate({ sceneNames, getSceneIndex, setScene, getLabels, setLabe
 }
 
 function createTray(options) {
-  const image = nativeImage.createFromPath(ICON);
-  image.setTemplateImage(true);
+  const { file, template } = platform.trayIcon(process.platform);
+  const image = nativeImage.createFromPath(path.join(__dirname, 'icons', file));
+  if (template) image.setTemplateImage(true);
   const tray = new Tray(image);
   tray.setToolTip('Agent Island');
 

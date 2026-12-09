@@ -9,7 +9,8 @@
     "test:smoke": "node --test --test-concurrency=1 test/smoke/*.smoke.js",
     "stage-art": "node scripts/stage-art.js",
     "dist:mac": "node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.identity=- -c.mac.hardenedRuntime=false",
-    "dist:mac:signed": "node scripts/require-signing.js && node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.notarize=true"
+    "dist:mac:signed": "node scripts/require-signing.js && node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.notarize=true",
+    "dist:linux": "node scripts/stage-art.js --require-art && electron-builder --linux AppImage tar.gz --x64"
   },
   "license": "MIT",
   "private": true,
@@ -59,6 +60,16 @@
       "entitlements": "build-resources/entitlements.mac.plist",
       "entitlementsInherit": "build-resources/entitlements.mac.plist",
       "notarize": false
+    },
+    "linux": {
+      "category": "Development",
+      "icon": "build-resources/icon.png",
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "artifactName": "Agent-Island-${version}-linux-${arch}.${ext}",
+      "synopsis": "A pixel office for your AI agents"
     }
   }
 }

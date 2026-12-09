@@ -8,7 +8,9 @@ const PATTERNS = [
   /^dist\//,
   /modern-interiors/i,
   /(^|\/)(1_Interiors|2_Characters|3_Animated_objects|4_User_Interface_Elements|6_Home_Designs|Character_Generator)(\/|$)/,
-  /\.(aseprite|asar|dmg|zip|pkg|app)$/i,
+  /\.(aseprite|asar|dmg|zip|pkg|app|exe|msi|appimage|deb|rpm|snap|7z|tgz|nupkg)$/i,
+  /\.tar\.(gz|xz|bz2)$/i,
+  /(^|\/)(win|linux)-unpacked\//,
   /\.app\//,
 ];
 
