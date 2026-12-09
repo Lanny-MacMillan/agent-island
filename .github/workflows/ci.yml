@@ -24,8 +24,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Node 22 everywhere; Node 24 only on Linux, where minutes are cheap.
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Node 22 everywhere; Node 24 only on Linux, where minutes are cheap. GitHub's hosted macOS
+        # runners are often not assigned at all, so pull requests leave macOS out (run `npm test`
+        # locally); pushes to main add it back.
+        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest","macos-latest","windows-latest"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
         node: [22]
         include:
           - os: ubuntu-latest
