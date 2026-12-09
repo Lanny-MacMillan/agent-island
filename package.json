@@ -8,10 +8,10 @@
     "test": "node --test test/*.test.js",
     "test:smoke": "node --test --test-concurrency=1 test/smoke/*.smoke.js",
     "stage-art": "node scripts/stage-art.js",
-    "dist:mac": "node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.identity=- -c.mac.hardenedRuntime=false",
-    "dist:mac:signed": "node scripts/require-signing.js && node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.notarize=true",
-    "dist:linux": "node scripts/stage-art.js --require-art && electron-builder --linux AppImage tar.gz --x64",
-    "dist:win": "node scripts/stage-art.js --require-art && electron-builder --win zip nsis --x64"
+    "dist:mac": "node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.identity=- -c.mac.hardenedRuntime=false --publish never",
+    "dist:mac:signed": "node scripts/require-signing.js && node scripts/stage-art.js --require-art && electron-builder --mac --arm64 --x64 -c.mac.notarize=true --publish never",
+    "dist:linux": "node scripts/stage-art.js --require-art && electron-builder --linux AppImage tar.gz --x64 --publish never",
+    "dist:win": "node scripts/stage-art.js --require-art && electron-builder --win zip nsis --x64 --publish never"
   },
   "license": "MIT",
   "private": true,
