@@ -131,3 +131,33 @@ jobs:
             echo "Art found inside the packaged app" >&2
             exit 1
           fi
+
+  package-windows:
+    name: Windows build (no art)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    # Windows minutes bill at 2x: build on main only. The Windows unit tests still run on PRs.
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The art pack is absent here, so this builds the drawn-shape fallback and proves packaging works.
+      # Releases are built locally, where the art is, with `npm run dist:win`.
+      - run: node scripts/stage-art.js
+      - run: npx electron-builder --win zip nsis --x64
+      - name: The unpacked build launches and carries no art
+        run: |
+          npx electron-builder --win dir --x64
+          node scripts/check-packaged.js "dist/win-unpacked/Agent Island.exe" --expect-no-art
+      - name: No LimeZu files inside the build
+        shell: bash
+        run: |
+          if find dist -iname '*modern-interiors*' -o -iname 'Character_Generator' | grep .; then exit 1; fi
+          if npx asar list "dist/win-unpacked/resources/app.asar" | grep -iE 'modern-interiors|Character_Generator'; then
+            echo "Art found inside the packaged app" >&2
+            exit 1
+          fi
