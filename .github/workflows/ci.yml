@@ -3,7 +3,15 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+
+# The repo is private, so macOS minutes bill at 10x and Windows at 2x. A newer push to the same
+# branch cancels the older run instead of paying for both.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -12,11 +20,18 @@ jobs:
   test:
     name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        node: [22, 24]
+        # Node 22 everywhere; Node 24 only on Linux, where minutes are cheap. GitHub's hosted macOS
+        # runners are often not assigned at all, so pull requests leave macOS out (run `npm test`
+        # locally); pushes to main add it back.
+        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest","macos-latest","windows-latest"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
+        node: [22]
+        include:
+          - os: ubuntu-latest
+            node: 24
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,6 +44,9 @@ jobs:
 
   smoke:
     name: Electron smoke test (macOS)
+    # macOS minutes are the costly ones: run this on main only, and locally before merging
+    # (`npm run test:smoke`, and the build steps below).
+    if: github.event_name == 'push'
     runs-on: macos-latest
     timeout-minutes: 10
     steps:
@@ -60,6 +78,9 @@ jobs:
 
   package:
     name: Unsigned macOS build (no art)
+    # macOS minutes are the costly ones: run this on main only, and locally before merging
+    # (`npm run test:smoke`, and the build steps below).
+    if: github.event_name == 'push'
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
@@ -83,10 +104,40 @@ jobs:
             exit 1
           fi
 
+  package-linux:
+    name: Linux build (no art)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The art pack is absent here, so this builds the drawn-shape fallback and proves packaging works.
+      # Releases are built locally, where the art is, with `npm run dist:linux`.
+      - run: node scripts/stage-art.js
+      - run: npx electron-builder --linux AppImage tar.gz --x64
+      - name: The unpacked build launches (under a virtual display) and carries no art
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgbm1 libasound2t64 >/dev/null
+          npx electron-builder --linux dir --x64
+          xvfb-run -a node scripts/check-packaged.js dist/linux-unpacked/agent-island --expect-no-art
+      - name: No LimeZu files inside the build
+        run: |
+          if find dist -iname '*modern-interiors*' -o -iname 'Character_Generator' | grep .; then exit 1; fi
+          if npx asar list dist/linux-unpacked/resources/app.asar | grep -iE 'modern-interiors|Character_Generator'; then
+            echo "Art found inside the packaged app" >&2
+            exit 1
+          fi
+
   package-windows:
     name: Windows build (no art)
     runs-on: windows-latest
     timeout-minutes: 25
+    # Windows minutes bill at 2x: build on main only. The Windows unit tests still run on PRs.
+    if: github.event_name == 'push'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

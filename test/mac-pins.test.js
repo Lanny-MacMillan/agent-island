@@ -114,12 +114,18 @@ test('process lookup gives up after 4 hops, on ps errors, and on pids <= 1 or no
 test('tray icon is the template PNG and is marked as a macOS template image', () => {
   assert.equal(tray.ICON, path.join(__dirname, '..', 'src', 'icons', 'trayTemplate.png'));
   trayCalls.length = 0;
+  const realPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
+  Object.defineProperty(process, 'platform', { value: 'darwin' }); // the tray picks its icon by OS
+  try {
   tray.createTray({
     sceneNames: [], getSceneIndex() {}, setScene() {}, getLabels() {}, setLabels() {}, getSceneName() {}, getLayout: () => ({}), setLayout() {},
     isCollapsed() {}, setCollapsed() {}, hooksInstalled() {}, connectClaude() {}, disconnectClaude() {}, codexInstalled() {}, connectCodex() {},
     disconnectCodex() {}, geminiInstalled() {}, connectGemini() {}, disconnectGemini() {}, getWindow() {}, getShortcutsFailed: () => [],
     loginItem: () => ({}), setHandler() {},
   });
+  } finally {
+    Object.defineProperty(process, 'platform', realPlatform);
+  }
   assert.deepEqual(trayCalls.slice(0, 2), [['createFromPath', tray.ICON], ['setTemplateImage', true]]);
 });
 
