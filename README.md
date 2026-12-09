@@ -138,7 +138,7 @@ npm test            # unit tests, no dependencies beyond Node's built-in runner
 npm run test:smoke  # launches the real Electron app and drives it over a debug socket
 ```
 
-CI runs the unit tests on macOS and Ubuntu with Node 22 and 24, runs the smoke test on macOS, and checks that no art from the pack is tracked.
+CI runs the unit tests on Ubuntu and Windows, builds and launches the Linux and Windows apps, and checks that no art from the pack is tracked. CI has no macOS jobs, so run `npm test` and `npm run test:smoke` on a Mac before merging.
 
 The code is split so the logic is testable without a window: `slots.js` and `behavior.js` decide where each agent stands, `layout.js`, `settings.js`, `agents.js`, `shortcuts.js` and `title.js` hold the rest of the logic, `bridge.js` and `hooks.js` talk to Claude Code, and `renderer.js` only draws.
 

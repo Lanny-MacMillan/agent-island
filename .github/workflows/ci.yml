@@ -7,7 +7,7 @@ on:
   pull_request:
     paths-ignore: ['**.md', 'docs/**', 'LICENSE']
 
-# The repo is private, so macOS minutes bill at 10x and Windows at 2x. A newer push to the same
+# The repo is private, so Windows minutes bill at 2x. A newer push to the same
 # branch cancels the older run instead of paying for both.
 concurrency:
   group: ci-${{ github.ref }}
@@ -24,17 +24,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Node 22 everywhere; Node 24 only on Linux, where minutes are cheap. GitHub's hosted macOS
-        # runners are often not assigned at all, so pull requests leave macOS out (run `npm test`
-        # locally); pushes to main add it back.
-        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest","macos-latest","windows-latest"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
+        # Node 22 on each OS; Node 24 only on Linux, where minutes are cheap. No macOS jobs: GitHub's
+        # hosted macOS runners were rarely assigned, so the Mac checks run locally before merging
+        # (see docs/PACKAGING.md).
+        os: [ubuntu-latest, windows-latest]
         node: [22]
         include:
           - os: ubuntu-latest
             node: 24
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -42,33 +42,14 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
 
-  smoke:
-    name: Electron smoke test (macOS)
-    # macOS minutes are the costly ones: run this on main only, and locally before merging
-    # (`npm run test:smoke`, and the build steps below).
-    if: github.event_name == 'push'
-    runs-on: macos-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      # Unlike the unit tests this needs the Electron binary, so install normally.
-      - run: npm ci
-      # Launches the real app, drives it with hook events and checks desks, chairs, the process
-      # check and restore-after-restart. The art pack is absent here, so drawn shapes stand in.
-      - run: npm run test:smoke
-
   art-guard:
     name: Art pack stays out of the repo
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       # The LimeZu license forbids redistributing the art, so fail if any of it, or a built app that
@@ -76,41 +57,13 @@ jobs:
       - name: No art files tracked, now or in history
         run: (git ls-files; git log --all --name-only --pretty=format:) | node scripts/art-guard.js
 
-  package:
-    name: Unsigned macOS build (no art)
-    # macOS minutes are the costly ones: run this on main only, and locally before merging
-    # (`npm run test:smoke`, and the build steps below).
-    if: github.event_name == 'push'
-    runs-on: macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      # The art pack is absent here, so this builds the drawn-shape fallback and proves packaging works.
-      # Releases are built locally, where the art is, with `npm run dist:mac`.
-      - run: node scripts/stage-art.js
-      - run: npx electron-builder --mac --arm64 --dir -c.mac.identity=- -c.mac.hardenedRuntime=false --publish never
-      - name: The build launches and carries no art
-        run: node scripts/check-packaged.js "dist/mac-arm64/Agent Island.app" --expect-no-art
-      - name: No LimeZu files inside the app
-        run: |
-          if find dist -iname '*modern-interiors*' -o -iname 'Character_Generator' | grep .; then exit 1; fi
-          if npx asar list "dist/mac-arm64/Agent Island.app/Contents/Resources/app.asar" | grep -iE 'modern-interiors|Character_Generator'; then
-            echo "Art found inside the packaged app" >&2
-            exit 1
-          fi
-
   package-linux:
     name: Linux build (no art)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -139,8 +92,8 @@ jobs:
     # Windows minutes bill at 2x: build on main only. The Windows unit tests still run on PRs.
     if: github.event_name == 'push'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
